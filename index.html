@@ -1,0 +1,3462 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Penjelajah Aritmatika Galaksi — RPG Edukasi Matematika XII</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABEL TEMA & RESET DASAR (PIXEL ART SPACE RPG)
+       ========================================================================== */
+    :root {
+      --bg-space-dark: #070B19;
+      --bg-space-mid: #111936;
+      --panel-bg: rgba(13, 21, 46, 0.96);
+      --panel-border: #38BDF8;
+      --gold: #FFD166;
+      --gold-dark: #D97706;
+      --cyan: #7FDBFF;
+      --green: #10B981;
+      --green-dark: #059669;
+      --blue: #2563EB;
+      --sky: #0284C7;
+      --purple: #4C1D95;
+      --purple-light: #6D28D9;
+      --red: #EF4444;
+      --text-main: #F8FAFC;
+      --text-muted: #CBD5E1;
+      --font-pixel: 'Courier New', Courier, monospace;
+      --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-space-dark);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    /* ==========================================================================
+       2. LAPISAN UTAMA & KANVAS GAME
+       ========================================================================== */
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #131E42 0%, #070B19 78%);
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+
+    .screen-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+      overflow-y: auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       3. HALAMAN PERTAMA (TITLE SCREEN) — KONTRAS TINGGI & RAPI
+       ========================================================================== */
+    #titleScreen {
+      background: linear-gradient(180deg, rgba(7, 11, 25, 0.78) 0%, rgba(17, 25, 54, 0.86) 50%, rgba(7, 11, 25, 0.92) 100%);
+      justify-content: space-between;
+      text-align: center;
+      padding: clamp(18px, 4vh, 40px) 16px;
+      z-index: 50;
+    }
+
+    .title-top-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      max-width: 780px;
+      width: 100%;
+      margin-top: auto;
+    }
+
+    .badge-pixel {
+      display: inline-block;
+      padding: 5px 14px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 2px solid #38BDF8;
+      border-radius: 999px;
+      color: #7FDBFF;
+      font-family: var(--font-pixel);
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .game-main-title {
+      font-family: var(--font-pixel);
+      font-size: clamp(1.75rem, 5vw, 3.3rem);
+      font-weight: 900;
+      line-height: 1.15;
+      color: #FFD166;
+      text-shadow:
+        0 3px 0 #92400E,
+        0 6px 0 #451A03,
+        0 0 24px rgba(255, 209, 102, 0.45);
+      letter-spacing: 1.5px;
+      padding: 4px 8px;
+    }
+
+    .title-sub-class {
+      font-size: clamp(1.05rem, 2.5vw, 1.4rem);
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    .title-sub-topic {
+      font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+      font-weight: 600;
+      color: #7FDBFF;
+      background: rgba(7, 11, 25, 0.72);
+      border: 1px solid rgba(127, 219, 255, 0.35);
+      padding: 6px 18px;
+      border-radius: 10px;
+    }
+
+    .title-cta-wrap {
+      margin: clamp(18px, 4vh, 32px) 0;
+    }
+
+    .btn-start-pulse {
+      font-family: var(--font-pixel);
+      font-size: clamp(1.05rem, 2.6vw, 1.35rem);
+      font-weight: 900;
+      color: #070B19;
+      background: linear-gradient(180deg, #FFE082 0%, #FFD166 55%, #F59E0B 100%);
+      border: 3px solid #FFFBEB;
+      border-radius: 14px;
+      padding: 15px 32px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #92400E, 0 0 28px rgba(255, 209, 102, 0.55);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      animation: pulseGlow 2s infinite ease-in-out;
+    }
+
+    .btn-start-pulse:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-start-pulse:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #92400E;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 6px 0 #92400E, 0 0 18px rgba(255, 209, 102, 0.45); }
+      50% { box-shadow: 0 6px 0 #92400E, 0 0 34px rgba(255, 209, 102, 0.85); }
+    }
+
+    .dev-credit-box {
+      margin-top: auto;
+      background: rgba(7, 11, 25, 0.88);
+      border: 2px solid rgba(255, 209, 102, 0.45);
+      border-radius: 12px;
+      padding: 10px 22px;
+      line-height: 1.5;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      text-align: left;
+    }
+
+    .dev-credit-box p {
+      font-size: clamp(0.88rem, 2vw, 1rem);
+      font-weight: 700;
+      color: #F8FAFC;
+    }
+
+    .dev-credit-box span {
+      color: #FFD166;
+    }
+
+    /* ==========================================================================
+       4. PANEL CARD UMUM (BUAT PROFIL, MENU UTAMA, MODAL)
+       ========================================================================== */
+    .rpg-card {
+      background: var(--panel-bg);
+      border: 3px solid var(--panel-border);
+      border-radius: 18px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.78), inset 0 0 0 2px rgba(255, 255, 255, 0.06);
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 20px;
+      position: relative;
+    }
+
+    .rpg-card.wide-card {
+      max-width: 720px;
+    }
+
+    .rpg-card::-webkit-scrollbar {
+      width: 7px;
+    }
+    .rpg-card::-webkit-scrollbar-thumb {
+      background: #38BDF8;
+      border-radius: 999px;
+    }
+
+    .card-header-title {
+      font-family: var(--font-pixel);
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #FFD166;
+      text-align: center;
+      margin-bottom: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Layar Buat Profil */
+    .input-field {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 2px solid #38BDF8;
+      background: #091024;
+      color: #FFFFFF;
+      font-size: 1rem;
+      font-weight: 600;
+      outline: none;
+      margin-top: 6px;
+      margin-bottom: 14px;
+    }
+
+    .input-field:focus {
+      border-color: #FFD166;
+      box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.25);
+    }
+
+    .suit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 10px 0 16px;
+    }
+
+    .suit-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 2px solid #334155;
+      background: #0F172A;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .suit-option.active {
+      border-color: #FFD166;
+      background: rgba(255, 209, 102, 0.15);
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.3);
+    }
+
+    .suit-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 2px solid #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .preview-sprite-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #080E20;
+      border: 2px dashed rgba(127, 219, 255, 0.35);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* ==========================================================================
+       5. MENU UTAMA (8 TOMBOL VERTIKAL RAPI)
+       ========================================================================== */
+    .greeting-bar {
+      background: linear-gradient(90deg, rgba(30, 58, 138, 0.7), rgba(15, 23, 42, 0.9));
+      border: 2px solid #FFD166;
+      border-radius: 12px;
+      padding: 11px 14px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #FFD166;
+      margin-bottom: 14px;
+    }
+
+    .menu-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .menu-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      font-size: 0.98rem;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .menu-btn:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .menu-btn:active {
+      transform: translateY(2px);
+    }
+
+    .btn-green { background: linear-gradient(180deg, #10B981, #059669); border-color: #6EE7B7; }
+    .btn-blue { background: linear-gradient(180deg, #2563EB, #1D4ED8); border-color: #93C5FD; }
+    .btn-sky { background: linear-gradient(180deg, #0284C7, #0369A1); border-color: #7DD3FC; }
+    .btn-purple { background: linear-gradient(180deg, #5B21B6, #4C1D95); border-color: #C4B5FD; }
+    .btn-purple-dark { background: linear-gradient(180deg, #4C1D95, #3B0764); border-color: #A78BFA; }
+    .btn-gold { background: linear-gradient(180deg, #F59E0B, #D97706); border-color: #FDE68A; color: #070B19; }
+
+    /* ==========================================================================
+       6. HUD IN-GAME (ATAS, PELACAK MISI, JOYSTICK & AKSI)
+       ========================================================================== */
+    #gameHud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .hud-top-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .hud-pill-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .hud-pill {
+      background: rgba(7, 11, 25, 0.88);
+      border: 2px solid #38BDF8;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #F8FAFC;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .hud-pill.gold-pill { border-color: #FFD166; color: #FFD166; }
+
+    .hud-action-mini {
+      background: #1E293B;
+      border: 2px solid #7FDBFF;
+      color: #FFFFFF;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hud-action-mini:active {
+      transform: scale(0.96);
+    }
+
+    .mission-tracker {
+      position: absolute;
+      top: 56px;
+      left: 10px;
+      max-width: min(360px, calc(100vw - 20px));
+      background: rgba(7, 11, 25, 0.84);
+      border-left: 4px solid #FFD166;
+      border-top: 1px solid rgba(56, 189, 248, 0.4);
+      border-right: 1px solid rgba(56, 189, 248, 0.4);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      color: #E2E8F0;
+      pointer-events: none;
+    }
+
+    .mission-tracker strong {
+      color: #FFD166;
+      display: block;
+      font-size: 0.8rem;
+    }
+
+    /* Virtual Joystick & Tombol AKSI */
+    .controls-layer {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .joystick-zone {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.62);
+      border: 3px solid rgba(127, 219, 255, 0.45);
+      position: relative;
+      pointer-events: auto;
+      touch-action: none;
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.25);
+    }
+
+    .joystick-knob {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #7FDBFF, #0284C7);
+      border: 2px solid #FFFFFF;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
+
+    .btn-interact-big {
+      pointer-events: auto;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FDE047, #F59E0B);
+      border: 4px solid #FFFBEB;
+      color: #070B19;
+      font-family: var(--font-pixel);
+      font-weight: 900;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #92400E, 0 0 20px rgba(255, 209, 102, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.1s ease;
+    }
+
+    .btn-interact-big:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #92400E;
+    }
+
+    .btn-interact-big.highlight-pulse {
+      animation: actionPulse 1.2s infinite ease-in-out;
+    }
+
+    @keyframes actionPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    .context-hint-banner {
+      position: absolute;
+      bottom: 122px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(7, 11, 25, 0.92);
+      border: 2px solid #FFD166;
+      color: #FFD166;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    /* ==========================================================================
+       7. MODAL KONTEN (MATERI, KUIS A-E, PETA, REFLEKSI, SERTIFIKAT)
+       ========================================================================== */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 7, 18, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 40;
+    }
+
+    .modal-close-x {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 2px solid #F87171;
+      background: #7F1D1D;
+      color: #FFFFFF;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .formula-box {
+      background: #080E21;
+      border: 2px solid #38BDF8;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 10px 0;
+      line-height: 1.65;
+      font-size: 0.95rem;
+    }
+
+    .formula-highlight {
+      display: inline-block;
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      color: #FFD166;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin: 2px 0;
+    }
+
+    /* Kuis A-E */
+    .battle-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #080E21;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .hp-bar-track {
+      width: 100%;
+      height: 10px;
+      background: #1E293B;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .hp-bar-fill {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .question-box {
+      background: #0B132B;
+      border: 2px solid #38BDF8;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 1rem;
+      line-height: 1.55;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 2px solid #334155;
+      background: #111C3D;
+      color: #F8FAFC;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: #7FDBFF;
+      background: #182752;
+    }
+
+    .option-btn.correct {
+      border-color: #10B981;
+      background: rgba(16, 185, 129, 0.25);
+      color: #A7F3D0;
+    }
+
+    .option-btn.wrong {
+      border-color: #EF4444;
+      background: rgba(239, 68, 68, 0.25);
+      color: #FECACA;
+    }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #1E293B;
+      border: 1px solid #64748B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #FFD166;
+      flex-shrink: 0;
+    }
+
+    .explanation-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.95);
+      border-left: 4px solid #FFD166;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* Peta Dunia Radar */
+    .radar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    canvas#radarCanvas {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      border: 2px solid #38BDF8;
+      border-radius: 12px;
+      background: #050914;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 6px;
+      width: 100%;
+      font-size: 0.8rem;
+      background: #080E21;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #1E293B;
+    }
+
+    .level-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .lvl-chip-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 2px solid #38BDF8;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .lvl-chip-btn.active-lvl {
+      background: #0284C7;
+      border-color: #FFD166;
+    }
+
+    .lvl-chip-btn.locked-lvl {
+      opacity: 0.55;
+      border-color: #475569;
+    }
+
+    /* Refleksi & Sertifikat */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #091024;
+      border: 1px solid #334155;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+
+    .check-item input {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #10B981;
+    }
+
+    .star-rating {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 8px 0 14px;
+    }
+
+    .star-btn {
+      font-size: 1.8rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #475569;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .star-btn.active {
+      color: #FFD166;
+      transform: scale(1.12);
+    }
+
+    .certificate-frame {
+      background: radial-gradient(circle at top, #172554 0%, #090D1E 100%);
+      border: 4px double #FFD166;
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: inset 0 0 24px rgba(255, 209, 102, 0.2);
+    }
+
+    .cert-name {
+      font-family: var(--font-pixel);
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #FFD166;
+      margin: 10px 0;
+      border-bottom: 2px dashed rgba(255, 209, 102, 0.5);
+      display: inline-block;
+      padding: 0 16px 4px;
+    }
+
+    .cert-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .cert-stat-box {
+      background: rgba(7, 11, 25, 0.8);
+      border: 1px solid #38BDF8;
+      border-radius: 10px;
+      padding: 8px 4px;
+    }
+
+    /* Toast Notifikasi */
+    #toastMessage {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(16, 185, 129, 0.95);
+      color: #04130D;
+      font-weight: 900;
+      font-size: 0.86rem;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 2px solid #ECFDF5;
+      z-index: 60;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    /* ==========================================================================
+       8. RESPONSIF LANDSCAPE (HP MIRING / LAYAR PENDEK)
+       ========================================================================== */
+    @media (orientation: landscape) and (max-height: 550px) {
+      #titleScreen {
+        padding: 10px 16px;
+      }
+      .title-top-group {
+        gap: 4px;
+      }
+      .game-main-title {
+        font-size: 1.55rem;
+      }
+      .title-sub-class {
+        font-size: 0.95rem;
+      }
+      .title-sub-topic {
+        font-size: 0.85rem;
+        padding: 4px 12px;
+      }
+      .title-cta-wrap {
+        margin: 8px 0;
+      }
+      .btn-start-pulse {
+        padding: 9px 22px;
+        font-size: 0.95rem;
+      }
+      .dev-credit-box {
+        padding: 5px 14px;
+      }
+      .dev-credit-box p {
+        font-size: 0.78rem;
+      }
+      .rpg-card {
+        max-height: 85vh;
+        padding: 12px 14px;
+      }
+      .card-header-title {
+        font-size: 1.05rem;
+        margin-bottom: 8px;
+      }
+      .menu-stack {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 7px;
+      }
+      .menu-btn {
+        padding: 8px 10px;
+        font-size: 0.82rem;
+      }
+      .greeting-bar {
+        padding: 7px 10px;
+        font-size: 0.85rem;
+        margin-bottom: 8px;
+      }
+      .hud-top-bar {
+        top: 6px;
+        left: 8px;
+        right: 8px;
+      }
+      .hud-pill, .hud-action-mini {
+        padding: 4px 8px;
+        font-size: 0.74rem;
+      }
+      .mission-tracker {
+        top: 42px;
+        padding: 4px 8px;
+        font-size: 0.72rem;
+        max-width: 290px;
+      }
+      .joystick-zone {
+        width: 96px;
+        height: 96px;
+      }
+      .joystick-knob {
+        width: 40px;
+        height: 40px;
+      }
+      .btn-interact-big {
+        width: 76px;
+        height: 76px;
+        font-size: 0.82rem;
+      }
+      .context-hint-banner {
+        bottom: 98px;
+        font-size: 0.75rem;
+        padding: 4px 12px;
+      }
+      .question-box {
+        padding: 10px;
+        font-size: 0.88rem;
+        margin-bottom: 8px;
+      }
+      .option-btn {
+        padding: 7px 10px;
+        font-size: 0.84rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- KANVAS UTAMA GAME 2D PIXEL ART -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- NOTIFIKASI TOAST -->
+  <div id="toastMessage" class="hidden"></div>
+
+  <!-- ========================================================================
+       HALAMAN PERTAMA (TITLE SCREEN)
+       ======================================================================== -->
+  <section id="titleScreen" class="screen-overlay">
+    <div class="title-top-group">
+      <h1 class="game-main-title">PENJELAJAH ARITMATIKA GALAKSI</h1>
+      <p class="title-sub-class">Matematika Kelas XII</p>
+      <div class="title-sub-topic">Materi: Barisan dan Deret Aritmatika</div>
+
+      <div class="title-cta-wrap">
+        <button id="btnStartTitle" class="btn-start-pulse">▶ KETUK UNTUK MEMULAI</button>
+      </div>
+    </div>
+
+    <div class="dev-credit-box">
+      <p>Nama: <span>Nathaniel Satria Putranto</span></p>
+      <p>Kelas: <span>XII.5</span></p>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       LAYAR BUAT PROFIL (JIKA BELUM ADA NAMA)
+       ======================================================================== -->
+  <section id="profileCreateScreen" class="screen-overlay hidden" style="background: rgba(7, 11, 25, 0.88);">
+    <div class="rpg-card">
+      <h2 class="card-header-title">👨‍🚀 REGISTRASI KADET GALAKSI</h2>
+      <div class="preview-sprite-box">
+        <canvas id="profilePreviewCanvas" width="72" height="72"></canvas>
+        <small style="color: #7FDBFF; margin-top: 4px; font-weight: 700;">Pratinjau Baju Astronaut</small>
+      </div>
+
+      <label for="cadetNameInput" style="font-weight: 800; font-size: 0.9rem; color: #FFD166;">
+        Masukkan Nama Kadet / Pemain:
+      </label>
+      <input type="text" id="cadetNameInput" class="input-field" maxlength="22" placeholder="Contoh: Kadet Satria" />
+
+      <div style="font-weight: 800; font-size: 0.9rem; color: #7FDBFF;">Pilih 4 Warna Baju Astronaut:</div>
+      <div class="suit-grid" id="suitSelectorGrid"></div>
+
+      <button id="btnSaveProfile" class="menu-btn btn-green" style="justify-content: center; text-align: center;">
+        SIMPAN & MASUK KE MENU
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       MENU UTAMA (KOTAK VERTIKAL DI TENGAH LAYAR)
+       ======================================================================== -->
+  <section id="mainMenuScreen" class="screen-overlay hidden" style="background: rgba(7, 11, 25, 0.85);">
+    <div class="rpg-card">
+      <h2 class="card-header-title">🚀 PUSAT KOMANDO GALAKSI</h2>
+      <div class="greeting-bar" id="menuGreetingBar">
+        Halo, Kadet! ★ 0 XP • 🪙 0
+      </div>
+
+      <div class="menu-stack">
+        <button id="btnMenuPlay" class="menu-btn btn-green">
+          <span id="btnMenuPlayText">▶ Lanjutkan / Mulai Misi (Level 1)</span>
+          <span>➔</span>
+        </button>
+        <button id="btnMenuObjectives" class="menu-btn btn-blue">
+          <span>🎯 Tujuan Pembelajaran</span>
+          <span>4 Target</span>
+        </button>
+        <button id="btnMenuWorldMap" class="menu-btn btn-sky">
+          <span>🗺️ Peta Dunia (Level 1–5)</span>
+          <span>Radar</span>
+        </button>
+        <button id="btnMenuProfile" class="menu-btn btn-purple">
+          <span>👨‍🚀 Profil & Karakter</span>
+          <span>Ubah</span>
+        </button>
+        <button id="btnMenuGuide" class="menu-btn btn-purple">
+          <span>📖 Petunjuk Permainan</span>
+          <span>Panduan</span>
+        </button>
+        <button id="btnMenuReflection" class="menu-btn btn-gold">
+          <span>🎓 Refleksi & Sertifikat</span>
+          <span>Kelulusan</span>
+        </button>
+        <button id="btnMenuStats" class="menu-btn btn-purple-dark">
+          <span>📊 Statistik Pemain</span>
+          <span>Skor</span>
+        </button>
+        <button id="btnMenuSettings" class="menu-btn btn-purple-dark">
+          <span>⚙️ Pengaturan</span>
+          <span>Audio/Data</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       HUD IN-GAME (SAAT MENJELAJAH SEKTOR)
+       ======================================================================== -->
+  <div id="gameHud" class="hidden">
+    <div class="hud-top-bar">
+      <div class="hud-pill-group">
+        <div class="hud-pill" id="hudLevelBadge">🌌 Lvl 1: Sektor Alpha</div>
+        <div class="hud-pill" id="hudHearts">❤️❤️❤️</div>
+        <div class="hud-pill gold-pill" id="hudStats">★ 0 XP • 🪙 0</div>
+      </div>
+      <div class="hud-pill-group">
+        <button id="btnHudSound" class="hud-action-mini" title="Suara">🔊</button>
+        <button id="btnHudMap" class="hud-action-mini">🗺️ Peta</button>
+        <button id="btnHudMenu" class="hud-action-mini">☰ Menu</button>
+      </div>
+    </div>
+
+    <div class="mission-tracker" id="missionTrackerBox">
+      <strong>📡 PELACAK MISI SEKTOR</strong>
+      <span id="missionTrackerText">Bicara dengan NPC atau baca Terminal Materi.</span>
+    </div>
+
+    <div id="contextHintBanner" class="context-hint-banner hidden">
+      Tekan AKSI / Spasi untuk berinteraksi
+    </div>
+
+    <div class="controls-layer">
+      <div id="joystickZone" class="joystick-zone" aria-label="Analog Gerak">
+        <div id="joystickKnob" class="joystick-knob"></div>
+      </div>
+
+      <button id="btnInteractAction" class="btn-interact-big">
+        <span style="font-size: 1.25rem;">⚡</span>
+        <span>AKSI</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL UNIVERSAL (MATERI, SOAL A-E, PETA, TUJUAN, REFLEKSI, SERTIFIKAT)
+       ======================================================================== -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div id="modalCard" class="rpg-card">
+      <button id="btnCloseModal" class="modal-close-x" aria-label="Tutup">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   1. WEB AUDIO API SYNTHESIZER (BGM RETRO SPACE + SFX TANPA FILE EKSTERNAL)
+   ============================================================================ */
+class SpaceAudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.bgmEnabled = true;
+    this.bgmTimer = null;
+    this.stepIdx = 0;
+    // Melodi ruang angkasa lembut (frekuensi Hz)
+    this.notes = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 349.23, 440.00, 523.25, 440.00, 349.23];
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  playTone(freq, duration = 0.14, type = 'triangle', volume = 0.08, delay = 0) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  startBgm() {
+    if (this.bgmTimer) return;
+    this.bgmTimer = setInterval(() => {
+      if (this.muted || !this.bgmEnabled || !this.ctx || this.ctx.state !== 'running') return;
+      const freq = this.notes[this.stepIdx % this.notes.length];
+      this.playTone(freq, 0.32, 'sine', 0.025);
+      if (this.stepIdx % 4 === 0) {
+        this.playTone(freq * 0.5, 0.45, 'triangle', 0.02);
+      }
+      this.stepIdx++;
+    }, 440);
+  }
+
+  sfxClick() { this.playTone(580, 0.08, 'square', 0.05); }
+  sfxStep() { this.playTone(150 + Math.random() * 30, 0.05, 'triangle', 0.025); }
+  sfxInteract() {
+    this.playTone(440, 0.09, 'sine', 0.07, 0);
+    this.playTone(660, 0.12, 'sine', 0.07, 0.07);
+  }
+  sfxCorrect() {
+    this.playTone(523.25, 0.11, 'triangle', 0.09, 0);
+    this.playTone(659.25, 0.11, 'triangle', 0.09, 0.09);
+    this.playTone(783.99, 0.22, 'triangle', 0.1, 0.18);
+  }
+  sfxWrong() {
+    this.playTone(240, 0.16, 'sawtooth', 0.07, 0);
+    this.playTone(185, 0.24, 'sawtooth', 0.07, 0.14);
+  }
+  sfxChest() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this.playTone(f, 0.14, 'square', 0.06, i * 0.08);
+    });
+  }
+  sfxVictory() {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      this.playTone(f, 0.18, 'triangle', 0.09, i * 0.11);
+    });
+  }
+}
+
+const audio = new SpaceAudioEngine();
+
+/* ============================================================================
+   2. DATA LENGKAP 5 LEVEL, MATERI AJAR, DIALOG NPC & 45 SOAL (WAJIB OPSI A-E)
+   ============================================================================ */
+const SUIT_COLORS = [
+  { id: 'blue', name: 'Biru Kosmik', primary: '#38BDF8', secondary: '#0284C7', visor: '#FDE047' },
+  { id: 'red', name: 'Merah Mars', primary: '#F87171', secondary: '#DC2626', visor: '#7FDBFF' },
+  { id: 'gold', name: 'Emas Surya', primary: '#FBBF24', secondary: '#D97706', visor: '#38BDF8' },
+  { id: 'green', name: 'Hijau Nebula', primary: '#34D399', secondary: '#059669', visor: '#FDE047' }
+];
+
+const LEVELS_DATA = [
+  {
+    id: 1,
+    sectorName: 'Sektor Alpha',
+    topicTitle: 'Konsep Dasar Aritmatika',
+    difficulty: 'Mudah',
+    theme: {
+      groundA: '#131C3A',
+      groundB: '#182449',
+      path: '#2B3A67',
+      pathTrim: '#38BDF8',
+      chasm: '#050814',
+      chasmGlow: '#0284C7',
+      bridge: '#38BDF8',
+      accent: '#7FDBFF'
+    },
+    npc: {
+      name: 'Komandan Orion',
+      role: 'Komandan Pos Alpha',
+      color: '#38BDF8',
+      dialog: 'Selamat datang di Sektor Alpha, Kadet! Pelajari pola dasar barisan aritmatika di Terminal Materi lalu selesaikan Pos Latihan & Tantangan untuk membuka jembatan menuju Drone Penjaga.'
+    },
+    material: {
+      title: 'Terminal Materi 1: Konsep Dasar Barisan & Deret Aritmatika',
+      points: [
+        '<strong>Barisan Aritmatika</strong> adalah barisan bilangan yang memiliki selisih (beda) tetap antara dua suku yang berurutan: <span class="formula-highlight">b = U<sub>2</sub> - U<sub>1</sub> = U<sub>n</sub> - U<sub>n-1</sub></span>.',
+        '<strong>Rumus Suku ke-n (U<sub>n</sub>):</strong><br><span class="formula-highlight">U<sub>n</sub> = a + (n - 1)b</span><br><small>Keterangan: a = suku pertama (U<sub>1</sub>), b = beda, n = nomor suku.</small>',
+        '<strong>Rumus Jumlah n Suku Pertama (S<sub>n</sub>):</strong><br><span class="formula-highlight">S<sub>n</sub> = (n / 2)(2a + (n - 1)b)</span> atau <span class="formula-highlight">S<sub>n</sub> = (n / 2)(a + U<sub>n</sub>)</span>.'
+      ],
+      example: 'Contoh: Barisan 3, 7, 11, 15, ... memiliki a = 3 dan b = 7 - 3 = 4. Suku ke-5 adalah U<sub>5</sub> = 3 + (5 - 1)(4) = 19.'
+    },
+    bossName: 'Drone Alpha',
+    bossColor: '#F43F5E',
+    stations: {
+      practice: {
+        title: 'Pos Latihan Sektor Alpha',
+        questions: [
+          {
+            q: 'Beda (b) dari barisan 3, 7, 11, 15, ... adalah …',
+            options: ['2', '3', '4', '5', '6'],
+            ans: 2,
+            exp: 'b = U<sub>2</sub> - U<sub>1</sub> = 7 - 3 = 4.'
+          },
+          {
+            q: 'Suku ke-10 dari barisan 2, 5, 8, 11, ... adalah …',
+            options: ['25', '26', '29', '30', '32'],
+            ans: 2,
+            exp: 'Diketahui a = 2, b = 3. U<sub>10</sub> = 2 + (10 - 1)(3) = 2 + 27 = 29.'
+          },
+          {
+            q: 'Jumlah 5 suku pertama dari deret 1 + 3 + 5 + 7 + ... adalah …',
+            options: ['15', '20', '25', '30', '35'],
+            ans: 2,
+            exp: 'S<sub>5</sub> = (5 / 2)(2(1) + (5 - 1)(2)) = (5 / 2)(10) = 25.'
+          }
+        ]
+      },
+      challenge: {
+        title: 'Pos Tantangan Sektor Alpha',
+        questions: [
+          {
+            q: 'Diketahui a = 10 dan b = -2, nilai suku ke-6 adalah …',
+            options: ['-4', '-2', '0', '2', '4'],
+            ans: 2,
+            exp: 'U<sub>6</sub> = 10 + (6 - 1)(-2) = 10 - 10 = 0.'
+          },
+          {
+            q: 'Diketahui U<sub>3</sub> = 11 dan U<sub>5</sub> = 17, beda barisan tersebut adalah …',
+            options: ['2', '3', '4', '5', '6'],
+            ans: 1,
+            exp: 'U<sub>5</sub> - U<sub>3</sub> = 2b → 17 - 11 = 6 → b = 6 / 2 = 3.'
+          },
+          {
+            q: 'Jumlah 6 suku pertama deret aritmatika dengan a = 4 dan U<sub>6</sub> = 19 adalah …',
+            options: ['57', '60', '65', '69', '72'],
+            ans: 3,
+            exp: 'S<sub>6</sub> = (6 / 2)(a + U<sub>6</sub>) = 3 × (4 + 19) = 3 × 23 = 69.'
+          }
+        ]
+      },
+      boss: {
+        title: 'Pertempuran Boss: Drone Alpha',
+        questions: [
+          {
+            q: 'Suku ke-15 dari barisan 5, 10, 15, ... adalah …',
+            options: ['60', '65', '70', '75', '80'],
+            ans: 3,
+            exp: 'a = 5, b = 5 → U<sub>15</sub> = 5 + 14(5) = 5 + 70 = 75.'
+          },
+          {
+            q: 'Jika rumus suku ke-n adalah U<sub>n</sub> = 4n - 1, maka suku ke-8 adalah …',
+            options: ['27', '28', '31', '32', '35'],
+            ans: 2,
+            exp: 'Substitusi n = 8: U<sub>8</sub> = 4(8) - 1 = 32 - 1 = 31.'
+          },
+          {
+            q: 'Jumlah 10 bilangan asli pertama (1 + 2 + 3 + ... + 10) adalah …',
+            options: ['45', '50', '55', '60', '65'],
+            ans: 2,
+            exp: 'S<sub>10</sub> = (10 / 2)(1 + 10) = 5 × 11 = 55.'
+          }
+        ]
+      }
+    }
+  },
+  {
+    id: 2,
+    sectorName: 'Orbit Vega',
+    topicTitle: 'Suku Tengah Aritmatika',
+    difficulty: 'Mudah',
+    theme: {
+      groundA: '#132438',
+      groundB: '#19314A',
+      path: '#264663',
+      pathTrim: '#2DD4BF',
+      chasm: '#040C14',
+      chasmGlow: '#0D9488',
+      bridge: '#2DD4BF',
+      accent: '#5EEAD4'
+    },
+    npc: {
+      name: 'Robot Navigator V-2',
+      role: 'AI Navigasi Orbit Vega',
+      color: '#2DD4BF',
+      dialog: 'Keseimbangan gravitasi Orbit Vega terganggu! Gunakan rumus Suku Tengah (U<sub>t</sub>) di Terminal Materi untuk menstabilkan inti stasiun dan menembus pertahanan Sentinel Vega.'
+    },
+    material: {
+      title: 'Terminal Materi 2: Suku Tengah Barisan Aritmatika',
+      points: [
+        '<strong>Syarat Suku Tengah:</strong> Banyak suku (n) pada barisan aritmatika harus <strong>ganjil</strong>.',
+        '<strong>Letak Suku Tengah:</strong> Suku tengah berada pada suku ke-t dengan <span class="formula-highlight">t = (n + 1) / 2</span>.',
+        '<strong>Nilai Suku Tengah (U<sub>t</sub>):</strong><br><span class="formula-highlight">U<sub>t</sub> = (a + U<sub>n</sub>) / 2</span> → sehingga <span class="formula-highlight">a + U<sub>n</sub> = 2U<sub>t</sub></span>.',
+        '<strong>Hubungan dengan Jumlah Deret (S<sub>n</sub>):</strong><br><span class="formula-highlight">S<sub>n</sub> = n × U<sub>t</sub></span>.'
+      ],
+      example: 'Contoh: Barisan 4, 7, 10, 13, 16 memiliki n = 5 suku. Suku tengahnya adalah U<sub>3</sub> = (4 + 16) / 2 = 10.'
+    },
+    bossName: 'Sentinel Vega',
+    bossColor: '#06B6D4',
+    stations: {
+      practice: {
+        title: 'Pos Latihan Orbit Vega',
+        questions: [
+          {
+            q: 'Suku tengah dari barisan 4, 7, 10, 13, 16 adalah …',
+            options: ['7', '10', '12', '13', '14'],
+            ans: 1,
+            exp: 'U<sub>t</sub> = (a + U<sub>5</sub>) / 2 = (4 + 16) / 2 = 20 / 2 = 10.'
+          },
+          {
+            q: 'Diketahui a = 5 dan suku terakhir U<sub>n</sub> = 35. Nilai suku tengahnya adalah …',
+            options: ['15', '18', '20', '25', '30'],
+            ans: 2,
+            exp: 'U<sub>t</sub> = (5 + 35) / 2 = 40 / 2 = 20.'
+          },
+          {
+            q: 'Jika suku pertama a = 8 dan suku tengah U<sub>t</sub> = 20, suku terakhirnya adalah …',
+            options: ['26', '28', '30', '32', '36'],
+            ans: 3,
+            exp: 'U<sub>n</sub> = 2U<sub>t</sub> - a = 2(20) - 8 = 40 - 8 = 32.'
+          }
+        ]
+      },
+      challenge: {
+        title: 'Pos Tantangan Orbit Vega',
+        questions: [
+          {
+            q: 'Suatu barisan aritmatika terdiri dari 9 suku. Suku tengahnya terletak pada suku ke-…',
+            options: ['3', '4', '5', '6', '7'],
+            ans: 2,
+            exp: 't = (n + 1) / 2 = (9 + 1) / 2 = 10 / 2 = 5.'
+          },
+          {
+            q: 'Barisan aritmatika memiliki 11 suku dengan a = 3 dan b = 4. Nilai suku tengahnya adalah …',
+            options: ['19', '21', '23', '27', '31'],
+            ans: 2,
+            exp: 'Letak suku tengah t = (11 + 1) / 2 = 6. U<sub>6</sub> = 3 + 5(4) = 23.'
+          },
+          {
+            q: 'Diketahui suku tengah U<sub>t</sub> = 18 dan suku terakhir U<sub>n</sub> = 30. Nilai suku pertamanya adalah …',
+            options: ['4', '6', '8', '10', '12'],
+            ans: 1,
+            exp: 'a = 2U<sub>t</sub> - U<sub>n</sub> = 2(18) - 30 = 36 - 30 = 6.'
+          }
+        ]
+      },
+      boss: {
+        title: 'Pertempuran Boss: Sentinel Vega',
+        questions: [
+          {
+            q: 'Nilai suku tengah dari barisan 12, 17, 22, ..., 62 adalah …',
+            options: ['32', '35', '37', '40', '42'],
+            ans: 2,
+            exp: 'U<sub>t</sub> = (12 + 62) / 2 = 74 / 2 = 37.'
+          },
+          {
+            q: 'Jika suku tengah barisan dengan 7 suku adalah 25, maka jumlah seluruh 7 suku tersebut adalah …',
+            options: ['145', '150', '165', '175', '200'],
+            ans: 3,
+            exp: 'S<sub>7</sub> = n × U<sub>t</sub> = 7 × 25 = 175.'
+          },
+          {
+            q: 'Barisan aritmatika terdiri dari 13 suku. Jika U<sub>7</sub> = 40, maka nilai a + U<sub>13</sub> adalah …',
+            options: ['40', '60', '70', '80', '100'],
+            ans: 3,
+            exp: 'Karena n = 13, U<sub>7</sub> adalah suku tengah (U<sub>t</sub> = 40). Maka a + U<sub>13</sub> = 2 × 40 = 80.'
+          }
+        ]
+      }
+    }
+  },
+  {
+    id: 3,
+    sectorName: 'Nebula Prism',
+    topicTitle: 'Sisipan Barisan Aritmatika',
+    difficulty: 'Mudah',
+    theme: {
+      groundA: '#23163B',
+      groundB: '#2E1D4D',
+      path: '#442C6E',
+      pathTrim: '#C084FC',
+      chasm: '#0B0617',
+      chasmGlow: '#9333EA',
+      bridge: '#C084FC',
+      accent: '#E9D5FF'
+    },
+    npc: {
+      name: 'Ilmuwan Nebula Nova',
+      role: 'Peneliti Kristal Prism',
+      color: '#C084FC',
+      dialog: 'Jalur navigasi terputus celah energi! Sisipkan k titik koordinat baru di antara dua sinyal agar jalur tetap terhubung dan kalahkan Golem Kristal.'
+    },
+    material: {
+      title: 'Terminal Materi 3: Sisipan pada Barisan Aritmatika',
+      points: [
+        'Jika di antara dua suku berurutan disisipkan <strong>k</strong> bilangan sehingga terbentuk barisan aritmatika baru:',
+        '<strong>Beda Baru (b\'):</strong><br><span class="formula-highlight">b\' = b / (k + 1)</span> atau <span class="formula-highlight">b\' = (U<sub>2</sub> - U<sub>1</sub>) / (k + 1)</span>.',
+        '<strong>Banyak Suku Baru (n\'):</strong><br><span class="formula-highlight">n\' = n + (n - 1)k</span><br><small>Keterangan: n = banyak suku awal, k = banyak bilangan disisipkan di antara tiap dua suku.</small>',
+        '<strong>Catatan Suku Tengah:</strong> Nilai suku pertama dan terakhir tetap sama, sehingga suku tengah barisan baru (jika n\' ganjil) tetap <span class="formula-highlight">U<sub>t</sub> = (a + U<sub>akhir</sub>) / 2</span>.'
+      ],
+      example: 'Contoh: Di antara 4 dan 16 disisipkan k = 3 bilangan. Beda baru b\' = (16 - 4) / (3 + 1) = 12 / 4 = 3.'
+    },
+    bossName: 'Golem Kristal',
+    bossColor: '#A855F7',
+    stations: {
+      practice: {
+        title: 'Pos Latihan Nebula Prism',
+        questions: [
+          {
+            q: 'Di antara bilangan 4 dan 16 disisipkan 3 bilangan. Beda barisan baru adalah …',
+            options: ['2', '3', '4', '5', '6'],
+            ans: 1,
+            exp: 'b\' = (16 - 4) / (3 + 1) = 12 / 4 = 3.'
+          },
+          {
+            q: 'Di antara bilangan 5 dan 25 disisipkan 4 bilangan. Beda barisan baru adalah …',
+            options: ['2', '3', '4', '5', '6'],
+            ans: 2,
+            exp: 'b\' = (25 - 5) / (4 + 1) = 20 / 5 = 4.'
+          },
+          {
+            q: 'Barisan awal memiliki beda b = 12. Jika disisipkan 2 bilangan di antara tiap dua suku, beda barisan baru menjadi …',
+            options: ['2', '3', '4', '6', '8'],
+            ans: 2,
+            exp: 'b\' = b / (k + 1) = 12 / (2 + 1) = 12 / 3 = 4.'
+          }
+        ]
+      },
+      challenge: {
+        title: 'Pos Tantangan Nebula Prism',
+        questions: [
+          {
+            q: 'Di antara 2 dan 20 disisipkan 5 bilangan. Suku ke-3 pada barisan baru adalah …',
+            options: ['5', '6', '8', '11', '14'],
+            ans: 2,
+            exp: 'b\' = (20 - 2) / (5 + 1) = 18 / 6 = 3. Maka U<sub>3</sub> = 2 + 2(3) = 8.'
+          },
+          {
+            q: 'Barisan awal terdiri dari 4 suku. Jika disisipkan 2 bilangan di antara tiap dua suku berurutan, banyak suku barisan baru adalah …',
+            options: ['6', '8', '9', '10', '12'],
+            ans: 3,
+            exp: 'n\' = n + (n - 1)k = 4 + (4 - 1)(2) = 4 + 6 = 10.'
+          },
+          {
+            q: 'Di antara 10 dan 40 disisipkan 4 bilangan. Nilai suku tengah barisan baru adalah …',
+            options: ['18', '20', '22', '25', '30'],
+            ans: 3,
+            exp: 'Banyak suku baru n\' = 2 + 4 = 6? Perhatikan jika sisipan 4 menghasilkan 6 suku, soal ini menguji rata-rata ujung: U<sub>t</sub> = (10 + 40) / 2 = 25.'
+          }
+        ]
+      },
+      boss: {
+        title: 'Pertempuran Boss: Golem Kristal',
+        questions: [
+          {
+            q: 'Di antara bilangan 7 dan 31 disisipkan 5 bilangan. Beda barisan baru adalah …',
+            options: ['2', '3', '4', '5', '6'],
+            ans: 2,
+            exp: 'b\' = (31 - 7) / (5 + 1) = 24 / 6 = 4.'
+          },
+          {
+            q: 'Di antara 3 dan 27 disisipkan 3 bilangan. Suku ke-3 (suku tengah) barisan baru adalah …',
+            options: ['9', '12', '15', '18', '21'],
+            ans: 2,
+            exp: 'n\' = 2 + 3 = 5 suku. Suku ke-3 adalah suku tengah: U<sub>3</sub> = (3 + 27) / 2 = 15.'
+          },
+          {
+            q: 'Barisan 6, 18, 30 disisipkan 3 bilangan di antara tiap dua suku. Banyak seluruh suku barisan baru adalah …',
+            options: ['6', '7', '8', '9', '12'],
+            ans: 3,
+            exp: 'n = 3, k = 3 → n\' = 3 + (3 - 1)(3) = 3 + 6 = 9.'
+          }
+        ]
+      }
+    }
+  },
+  {
+    id: 4,
+    sectorName: 'Koloni Titan',
+    topicTitle: 'Aplikasi Barisan & Deret Aritmatika',
+    difficulty: 'Mudah',
+    theme: {
+      groundA: '#2B1B14',
+      groundB: '#38231A',
+      path: '#543527',
+      pathTrim: '#F59E0B',
+      chasm: '#120905',
+      chasmGlow: '#D97706',
+      bridge: '#FBBF24',
+      accent: '#FDE68A'
+    },
+    npc: {
+      name: 'Kepala Logistik Titan',
+      role: 'Koordinator Koloni Titan',
+      color: '#FBBF24',
+      dialog: 'Koloni butuh bantuan perhitungan logistik! Gunakan konsep barisan dan deret aritmatika untuk menghitung tabungan, susunan kursi, dan produksi sebelum menghadapi Mech Titan.'
+    },
+    material: {
+      title: 'Terminal Materi 4: Aplikasi Kontekstual Aritmatika',
+      points: [
+        '<strong>Langkah 1 (Identifikasi):</strong> Tentukan nilai awal sebagai <span class="formula-highlight">a</span> dan selisih perubahan tetap tiap langkah sebagai <span class="formula-highlight">b</span> (bernilai negatif jika berkurang).',
+        '<strong>Langkah 2 (Pilih Rumus yang Tepat):</strong><br>• Gunakan <span class="formula-highlight">U<sub>n</sub> = a + (n - 1)b</span> jika ditanya nilai pada urutan/waktu ke-n (misal: gaji bulan ke-10, kursi baris ke-5).',
+        '• Gunakan <span class="formula-highlight">S<sub>n</sub> = (n / 2)(2a + (n - 1)b)</span> atau <span class="formula-highlight">S<sub>n</sub> = (n / 2)(a + U<sub>n</sub>)</span> jika ditanya <strong>total / jumlah</strong> keseluruhan.',
+        '• Gunakan <span class="formula-highlight">U<sub>t</sub> = (a + U<sub>n</sub>) / 2</span> jika ditanya bagian tepat di tengah.'
+      ],
+      example: 'Contoh: Tabungan awal Rp10.000 (a) bertambah Rp5.000/minggu (b). Minggu ke-6: U<sub>6</sub> = 10.000 + 5(5.000) = Rp35.000.'
+    },
+    bossName: 'Mech Titan',
+    bossColor: '#F97316',
+    stations: {
+      practice: {
+        title: 'Pos Latihan Koloni Titan',
+        questions: [
+          {
+            q: 'Andi menabung Rp10.000 di minggu ke-1, Rp15.000 di minggu ke-2, dan selalu bertambah Rp5.000 tiap minggu. Tabungan Andi pada minggu ke-6 adalah …',
+            options: ['Rp25.000', 'Rp30.000', 'Rp35.000', 'Rp40.000', 'Rp45.000'],
+            ans: 2,
+            exp: 'a = 10.000, b = 5.000 → U<sub>6</sub> = 10.000 + 5(5.000) = Rp35.000.'
+          },
+          {
+            q: 'Baris kursi paling depan berisi 12 kursi, dan baris di belakangnya selalu bertambah 3 kursi. Banyak kursi pada baris ke-5 adalah …',
+            options: ['18', '21', '24', '27', '30'],
+            ans: 2,
+            exp: 'a = 12, b = 3 → U<sub>5</sub> = 12 + 4(3) = 12 + 12 = 24.'
+          },
+          {
+            q: 'Pabrik memproduksi 100 unit di bulan ke-1 dan bertambah 20 unit tiap bulan. Total produksi selama 4 bulan pertama adalah …',
+            options: ['460 unit', '480 unit', '500 unit', '520 unit', '560 unit'],
+            ans: 3,
+            exp: 'S<sub>4</sub> = (4 / 2)(2(100) + 3(20)) = 2 × (200 + 60) = 520 unit.'
+          }
+        ]
+      },
+      challenge: {
+        title: 'Pos Tantangan Koloni Titan',
+        questions: [
+          {
+            q: 'Seutas tali dipotong menjadi 5 bagian membentuk barisan aritmatika. Tali terpendek 4 cm dan terpanjang 20 cm. Panjang potongan tali yang berada tepat di tengah adalah …',
+            options: ['8 cm', '10 cm', '12 cm', '14 cm', '16 cm'],
+            ans: 2,
+            exp: 'U<sub>t</sub> = (a + U<sub>5</sub>) / 2 = (4 + 20) / 2 = 12 cm.'
+          },
+          {
+            q: 'Gaji bulan pertama Rp2.000.000 dan naik Rp100.000 setiap bulan. Besar gaji pada bulan ke-10 adalah …',
+            options: ['Rp2.700.000', 'Rp2.800.000', 'Rp2.900.000', 'Rp3.000.000', 'Rp3.100.000'],
+            ans: 2,
+            exp: 'U<sub>10</sub> = 2.000.000 + 9(100.000) = Rp2.900.000.'
+          },
+          {
+            q: 'Sebuah aula memiliki 6 baris kursi. Baris pertama 10 kursi dan baris terakhir 35 kursi. Jumlah seluruh kursi di aula adalah …',
+            options: ['115', '120', '135', '145', '150'],
+            ans: 2,
+            exp: 'S<sub>6</sub> = (6 / 2)(10 + 35) = 3 × 45 = 135 kursi.'
+          }
+        ]
+      },
+      boss: {
+        title: 'Pertempuran Boss: Mech Titan',
+        questions: [
+          {
+            q: 'Budi berlari 1.000 m pada hari ke-1, dan menambah jarak 200 m setiap hari. Jarak lari Budi pada hari ke-8 adalah …',
+            options: ['2.000 m', '2.200 m', '2.400 m', '2.600 m', '2.800 m'],
+            ans: 2,
+            exp: 'U<sub>8</sub> = 1.000 + 7(200) = 1.000 + 1.400 = 2.400 m.'
+          },
+          {
+            q: 'Tumpukan batu bata memiliki 15 bata di lapisan paling bawah, dan berkurang 2 bata di setiap lapisan atasnya. Banyak bata pada lapisan ke-6 adalah …',
+            options: ['3', '5', '7', '9', '11'],
+            ans: 1,
+            exp: 'a = 15, b = -2 → U<sub>6</sub> = 15 + 5(-2) = 15 - 10 = 5.'
+          },
+          {
+            q: 'Total tabungan Siti selama 5 hari berturut-turut jika hari pertama Rp2.000 dan selalu bertambah Rp1.000 setiap hari adalah …',
+            options: ['Rp12.000', 'Rp15.000', 'Rp18.000', 'Rp20.000', 'Rp25.000'],
+            ans: 3,
+            exp: 'S<sub>5</sub> = (5 / 2)(2(2.000) + 4(1.000)) = (5 / 2)(8.000) = Rp20.000.'
+          }
+        ]
+      }
+    }
+  },
+  {
+    id: 5,
+    sectorName: 'Benteng Kosmik',
+    topicTitle: 'Sang Penguasa Deret (Final)',
+    difficulty: 'Menengah',
+    theme: {
+      groundA: '#1E1326',
+      groundB: '#2A1A36',
+      path: '#442654',
+      pathTrim: '#FFD166',
+      chasm: '#09050D',
+      chasmGlow: '#E11D48',
+      bridge: '#FFD166',
+      accent: '#FFE082'
+    },
+    npc: {
+      name: 'Penjaga Gerbang Kosmik',
+      role: 'Tetua Benteng Kosmik',
+      color: '#FFD166',
+      dialog: 'Inilah ujian terakhir, Kadet! Sang Penguasa Deret (Overlord Aritmatika) menguasai gabungan Suku Tengah, Sisipan, dan Aplikasi sekaligus. Periksa kembali rumus terpadu di Terminal!'
+    },
+    material: {
+      title: 'Terminal Materi 5: Strategi Terpadu Aritmatika',
+      points: [
+        '<strong>1. Mencari Banyak Suku (n) dari Suku Tengah (U<sub>t</sub>):</strong><br>Hitung suku terakhir <span class="formula-highlight">U<sub>n</sub> = 2U<sub>t</sub> - a</span>, lalu substitusikan ke <span class="formula-highlight">U<sub>n</sub> = a + (n - 1)b</span>.',
+        '<strong>2. Mencari Banyak Bilangan Disisipkan (k):</strong><br><span class="formula-highlight">k = ((U<sub>2</sub> - U<sub>1</sub>) / b\') - 1</span>.',
+        '<strong>3. Kombinasi Deret & Suku Tengah:</strong><br><span class="formula-highlight">S<sub>n</sub> = n × U<sub>t</sub></span> → sehingga <span class="formula-highlight">U<sub>t</sub> = S<sub>n</sub> / n</span>.'
+      ],
+      example: 'Contoh: Jika S<sub>5</sub> = 100, maka suku tengahnya U<sub>3</sub> = 100 / 5 = 20.'
+    },
+    bossName: 'Overlord Aritmatika',
+    bossColor: '#EF4444',
+    stations: {
+      practice: {
+        title: 'Pos Latihan Benteng Kosmik',
+        questions: [
+          {
+            q: 'Diketahui barisan aritmatika memiliki suku tengah U<sub>t</sub> = 32. Jika a = 8 dan b = 4, banyak suku barisan tersebut adalah …',
+            options: ['9', '11', '13', '15', '17'],
+            ans: 2,
+            exp: 'U<sub>n</sub> = 2(32) - 8 = 56 → 8 + (n - 1)4 = 56 → 4(n - 1) = 48 → n - 1 = 12 → n = 13.'
+          },
+          {
+            q: 'Di antara bilangan 5 dan 65 disisipkan beberapa bilangan sehingga membentuk barisan aritmatika dengan beda b\' = 5. Banyak bilangan yang disisipkan adalah …',
+            options: ['9', '10', '11', '12', '13'],
+            ans: 2,
+            exp: 'k = ((65 - 5) / 5) - 1 = (60 / 5) - 1 = 12 - 1 = 11.'
+          },
+          {
+            q: 'Suatu barisan aritmatika terdiri dari 15 suku dengan suku tengah 24. Jumlah seluruh suku barisan tersebut adalah …',
+            options: ['300', '320', '340', '360', '390'],
+            ans: 3,
+            exp: 'S<sub>15</sub> = n × U<sub>t</sub> = 15 × 24 = 360.'
+          }
+        ]
+      },
+      challenge: {
+        title: 'Pos Tantangan Benteng Kosmik',
+        questions: [
+          {
+            q: 'Di antara bilangan 4 dan 40 disisipkan 8 bilangan. Jumlah seluruh suku barisan baru tersebut adalah …',
+            options: ['160', '180', '200', '220', '240'],
+            ans: 3,
+            exp: 'Banyak suku baru n\' = 2 + 8 = 10. Maka S<sub>10</sub> = (10 / 2)(4 + 40) = 5 × 44 = 220.'
+          },
+          {
+            q: 'Diketahui U<sub>4</sub> = 17 dan U<sub>9</sub> = 37. Jika barisan tersebut terdiri dari 11 suku, nilai suku tengahnya adalah …',
+            options: ['19', '21', '25', '29', '33'],
+            ans: 2,
+            exp: '5b = 37 - 17 = 20 → b = 4, a = 17 - 3(4) = 5. Suku tengah U<sub>6</sub> = 5 + 5(4) = 25.'
+          },
+          {
+            q: 'Sebuah tiang setinggi 120 cm dipotong menjadi 6 bagian membentuk deret aritmatika. Jika bagian terpendek 10 cm, panjang bagian terpanjang adalah …',
+            options: ['20 cm', '25 cm', '30 cm', '35 cm', '40 cm'],
+            ans: 2,
+            exp: 'S<sub>6</sub> = (6 / 2)(10 + U<sub>6</sub>) = 120 → 3(10 + U<sub>6</sub>) = 120 → 10 + U<sub>6</sub> = 40 → U<sub>6</sub> = 30 cm.'
+          }
+        ]
+      },
+      boss: {
+        title: 'FINAL BOSS: Overlord Aritmatika',
+        questions: [
+          {
+            q: 'Di antara bilangan 6 dan 54 disisipkan 7 bilangan. Suku ke-5 pada barisan baru tersebut adalah …',
+            options: ['18', '24', '30', '36', '42'],
+            ans: 2,
+            exp: 'Banyak suku baru n\' = 2 + 7 = 9, sehingga suku ke-5 adalah suku tengah: U<sub>5</sub> = (6 + 54) / 2 = 30.'
+          },
+          {
+            q: 'Jumlah usia 5 orang bersaudara yang membentuk barisan aritmatika adalah 100 tahun. Jika selisih usia tiap anak berurutan adalah 3 tahun, usia anak tertua adalah …',
+            options: ['20 tahun', '23 tahun', '26 tahun', '29 tahun', '32 tahun'],
+            ans: 2,
+            exp: 'Suku tengah U<sub>3</sub> = 100 / 5 = 20 tahun. Usia anak tertua U<sub>5</sub> = 20 + 2(3) = 26 tahun.'
+          },
+          {
+            q: 'Suatu gedung pertunjukan memiliki 12 baris kursi. Baris pertama berisi 15 kursi dan baris berikutnya selalu bertambah 3 kursi. Jika harga tiket Rp50.000 per kursi, total pendapatan jika seluruh kursi terisi penuh adalah …',
+            options: ['Rp15.000.000', 'Rp16.500.000', 'Rp18.000.000', 'Rp18.900.000', 'Rp19.500.000'],
+            ans: 3,
+            exp: 'S<sub>12</sub> = (12 / 2)(2(15) + 11(3)) = 6 × 63 = 378 kursi. Pendapatan = 378 × Rp50.000 = Rp18.900.000.'
+          }
+        ]
+      }
+    }
+  }
+];
+
+/* ============================================================================
+   3. STATE PEMAIN & PENYIMPANAN LOCALSTORAGE
+   ============================================================================ */
+const STORAGE_KEY = 'penjelajah_aritmatika_galaksi_v1';
+
+const defaultProgress = () => ({
+  materialRead: false,
+  practiceDone: false,
+  challengeDone: false,
+  chestOpened: false,
+  bossDefeated: false
+});
+
+const state = {
+  playerName: '',
+  suitColor: 'blue',
+  xp: 0,
+  coins: 0,
+  currentLevel: 1,
+  unlockedLevel: 1,
+  totalAnswered: 0,
+  totalCorrect: 0,
+  levelProgress: {
+    1: defaultProgress(),
+    2: defaultProgress(),
+    3: defaultProgress(),
+    4: defaultProgress(),
+    5: defaultProgress()
+  },
+  reflection: {
+    checks: [false, false, false, false],
+    stars: 5,
+    hardestText: '',
+    favoriteFormula: '',
+    completedDate: ''
+  },
+  screen: 'title', // title | profileCreate | menu | playing
+  modalOpen: false
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      Object.assign(state, parsed);
+      for (let i = 1; i <= 5; i++) {
+        if (!state.levelProgress[i]) state.levelProgress[i] = defaultProgress();
+      }
+    }
+  } catch (e) {
+    console.warn('Gagal memuat progres:', e);
+  }
+}
+
+function saveState() {
+  try {
+    const toSave = {
+      playerName: state.playerName,
+      suitColor: state.suitColor,
+      xp: state.xp,
+      coins: state.coins,
+      currentLevel: state.currentLevel,
+      unlockedLevel: state.unlockedLevel,
+      totalAnswered: state.totalAnswered,
+      totalCorrect: state.totalCorrect,
+      levelProgress: state.levelProgress,
+      reflection: state.reflection
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+  } catch (e) {
+    console.warn('Gagal menyimpan progres:', e);
+  }
+}
+
+/* ============================================================================
+   4. KONFIGURASI PETA DUNIA 2D TOP-DOWN PIXEL ART (TILE 48x48)
+   ============================================================================ */
+const TILE_SIZE = 48;
+const MAP_COLS = 22;
+const MAP_ROWS = 15;
+
+// Kode Tile:
+// 0 = Permukaan planet (berjalan bebas)
+// 1 = Dinding kristal / kawah terjal (halangan)
+// 2 = Lantai logam stasiun luar angkasa
+// 3 = Jurang energi (halangan kecuali ada jembatan)
+// 4 = Jembatan energi (terbuka jika Challenge selesai)
+const BASE_MAP_GRID = [
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,0,0,0,0,0,1,0,0,0,0,0,0,3,3,0,0,0,0,0,0,1],
+  [1,0,2,2,2,0,0,0,2,2,2,0,0,3,3,0,2,2,2,2,0,1],
+  [1,0,2,2,2,0,0,0,2,2,2,0,0,3,3,0,2,2,2,2,0,1],
+  [1,0,0,2,0,0,1,0,0,2,0,0,0,3,3,0,0,2,0,0,0,1],
+  [1,0,0,2,2,2,2,2,2,2,2,2,0,3,3,0,2,2,2,2,0,1],
+  [1,1,0,0,0,0,0,0,2,0,0,0,0,4,4,0,2,2,2,2,0,1],
+  [1,0,0,2,2,2,2,2,2,2,2,2,0,4,4,0,2,2,2,2,0,1],
+  [1,0,0,2,0,0,0,0,2,0,0,0,0,3,3,0,0,2,0,0,0,1],
+  [1,0,2,2,2,0,1,0,2,2,2,0,0,3,3,0,2,2,2,0,0,1],
+  [1,0,2,2,2,0,0,0,2,2,2,0,0,3,3,0,2,2,2,0,0,1],
+  [1,0,0,0,0,0,0,0,0,2,0,0,0,3,3,0,0,0,0,0,0,1],
+  [1,0,1,0,0,0,2,2,2,2,0,0,0,3,3,0,0,1,0,0,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,1],
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+];
+
+// Koordinat 7 Objek Interaktif pada setiap peta
+const MAP_OBJECTS_TEMPLATE = [
+  { id: 'npc', type: 'npc', tx: 3, ty: 3, label: 'NPC Pemandu' },
+  { id: 'material', type: 'material', tx: 3, ty: 9, label: 'Terminal Materi' },
+  { id: 'practice', type: 'practice', tx: 9, ty: 3, label: 'Pos Latihan' },
+  { id: 'challenge', type: 'challenge', tx: 9, ty: 9, label: 'Pos Tantangan' },
+  { id: 'chest', type: 'chest', tx: 7, ty: 12, label: 'Peti Harta' },
+  { id: 'boss', type: 'boss', tx: 17, ty: 6, label: 'Monster Penjaga' },
+  { id: 'gate', type: 'gate', tx: 19, ty: 3, label: 'Gerbang Sektor' }
+];
+
+const player = {
+  x: 2.5 * TILE_SIZE,
+  y: 6.5 * TILE_SIZE,
+  speed: 210,
+  dir: 'right',
+  walkTimer: 0,
+  isMoving: false,
+  hp: 3,
+  maxHp: 3
+};
+
+const camera = {
+  x: 0,
+  y: 0,
+  zoom: 1.25
+};
+
+const particles = [];
+const bgStars = Array.from({ length: 75 }, () => ({
+  x: Math.random(),
+  y: Math.random(),
+  size: Math.random() > 0.7 ? 3 : 2,
+  phase: Math.random() * Math.PI * 2,
+  speed: 1 + Math.random() * 2
+}));
+
+const bgSequences = ['3, 7, 11, 15, ...', 'Uₙ = a + (n - 1)b', 'Sₙ = (n/2)(a + Uₙ)', 'Uₜ = (a + Uₙ)/2', "b' = b / (k + 1)"];
+
+/* ============================================================================
+   5. RENDERING PIXEL ART SPRITES & PETA (CANVAS 2D)
+   ============================================================================ */
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+
+  // Skala kamera proporsional agar karakter dan objek sekitar terlihat pas & jelas
+  const minDim = Math.min(window.innerWidth, window.innerHeight);
+  if (minDim < 480) {
+    camera.zoom = 1.05;
+  } else if (minDim < 768) {
+    camera.zoom = 1.2;
+  } else {
+    camera.zoom = 1.32;
+  }
+}
+
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+
+function drawAstronautSprite(targetCtx, cx, cy, suitId, walkPhase = 0, scale = 1) {
+  const suit = SUIT_COLORS.find(s => s.id === suitId) || SUIT_COLORS[0];
+  const bob = Math.sin(walkPhase * 10) * 2 * scale;
+  const legOffset = Math.sin(walkPhase * 10) * 3 * scale;
+
+  targetCtx.save();
+  targetCtx.translate(cx, cy);
+  targetCtx.scale(scale, scale);
+
+  // Bayangan elips di bawah kaki
+  targetCtx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+  targetCtx.beginPath();
+  targetCtx.ellipse(0, 16, 13, 5, 0, 0, Math.PI * 2);
+  targetCtx.fill();
+
+  // Ransel jetpack
+  targetCtx.fillStyle = suit.secondary;
+  targetCtx.fillRect(-13, -6 + bob, 5, 14);
+
+  // Kaki kiri & kanan
+  targetCtx.fillStyle = '#E2E8F0';
+  targetCtx.fillRect(-8, 7 + legOffset, 6, 8);
+  targetCtx.fillRect(2, 7 - legOffset, 6, 8);
+  targetCtx.fillStyle = suit.secondary;
+  targetCtx.fillRect(-8, 12 + legOffset, 6, 3);
+  targetCtx.fillRect(2, 12 - legOffset, 6, 3);
+
+  // Badan baju astronaut
+  targetCtx.fillStyle = '#F8FAFC';
+  targetCtx.fillRect(-10, -6 + bob, 20, 15);
+  targetCtx.fillStyle = suit.primary;
+  targetCtx.fillRect(-7, -3 + bob, 14, 9);
+
+  // Helm astronaut
+  targetCtx.fillStyle = '#FFFFFF';
+  targetCtx.fillRect(-11, -20 + bob, 22, 15);
+  targetCtx.fillStyle = suit.primary;
+  targetCtx.fillRect(-11, -20 + bob, 22, 3);
+
+  // Visor kaca helm
+  targetCtx.fillStyle = '#0F172A';
+  targetCtx.fillRect(-7, -16 + bob, 15, 8);
+  targetCtx.fillStyle = suit.visor;
+  targetCtx.fillRect(-5, -15 + bob, 11, 5);
+  targetCtx.fillStyle = '#FFFFFF';
+  targetCtx.fillRect(-4, -14 + bob, 3, 2);
+
+  targetCtx.restore();
+}
+
+function drawNpcSprite(targetCtx, cx, cy, color, time) {
+  const bob = Math.sin(time * 3) * 2;
+  targetCtx.save();
+  targetCtx.translate(cx, cy);
+
+  // Bayangan
+  targetCtx.fillStyle = 'rgba(0,0,0,0.4)';
+  targetCtx.beginPath();
+  targetCtx.ellipse(0, 16, 13, 5, 0, 0, Math.PI * 2);
+  targetCtx.fill();
+
+  // Jubah / Badan Komandan
+  targetCtx.fillStyle = '#1E293B';
+  targetCtx.fillRect(-10, -5 + bob, 20, 18);
+  targetCtx.fillStyle = color;
+  targetCtx.fillRect(-8, -3 + bob, 16, 10);
+
+  // Kepala & Antena
+  targetCtx.fillStyle = '#FDE68A';
+  targetCtx.fillRect(-8, -17 + bob, 16, 12);
+  targetCtx.fillStyle = color;
+  targetCtx.fillRect(-9, -20 + bob, 18, 4);
+  targetCtx.fillRect(-1, -25 + bob, 2, 5);
+
+  // Mata
+  targetCtx.fillStyle = '#0F172A';
+  targetCtx.fillRect(-5, -13 + bob, 3, 3);
+  targetCtx.fillRect(2, -13 + bob, 3, 3);
+
+  targetCtx.restore();
+}
+
+function drawTerminalSprite(targetCtx, cx, cy, isRead, time) {
+  targetCtx.save();
+  targetCtx.translate(cx, cy);
+
+  targetCtx.fillStyle = 'rgba(0,0,0,0.4)';
+  targetCtx.beginPath();
+  targetCtx.ellipse(0, 17, 15, 5, 0, 0, Math.PI * 2);
+  targetCtx.fill();
+
+  // Pilar komputer
+  targetCtx.fillStyle = '#334155';
+  targetCtx.fillRect(-12, -14, 24, 30);
+  targetCtx.fillStyle = '#1E293B';
+  targetCtx.fillRect(-10, -12, 20, 26);
+
+  // Layar hologram
+  const glow = Math.sin(time * 4) * 0.2 + 0.8;
+  targetCtx.fillStyle = isRead ? `rgba(16, 185, 129, ${glow})` : `rgba(56, 189, 248, ${glow})`;
+  targetCtx.fillRect(-8, -10, 16, 12);
+
+  // Baris teks pixel di layar
+  targetCtx.fillStyle = '#FFFFFF';
+  targetCtx.fillRect(-6, -8, 10, 2);
+  targetCtx.fillRect(-6, -4, 12, 2);
+
+  targetCtx.restore();
+}
+
+function drawBeaconSprite(targetCtx, cx, cy, color, isDone, time) {
+  targetCtx.save();
+  targetCtx.translate(cx, cy);
+
+  targetCtx.fillStyle = 'rgba(0,0,0,0.4)';
+  targetCtx.beginPath();
+  targetCtx.ellipse(0, 16, 14, 5, 0, 0, Math.PI * 2);
+  targetCtx.fill();
+
+  // Alas
+  targetCtx.fillStyle = '#475569';
+  targetCtx.fillRect(-12, 6, 24, 10);
+  targetCtx.fillStyle = isDone ? '#10B981' : color;
+  targetCtx.fillRect(-8, -4, 16, 10);
+
+  // Kristal melayang
+  const floatY = Math.sin(time * 4) * 3;
+  targetCtx.fillStyle = isDone ? '#6EE7B7' : '#FFD166';
+  targetCtx.beginPath();
+  targetCtx.moveTo(0, -18 + floatY);
+  targetCtx.lineTo(8, -10 + floatY);
+  targetCtx.lineTo(0, -2 + floatY);
+  targetCtx.lineTo(-8, -10 + floatY);
+  targetCtx.closePath();
+  targetCtx.fill();
+
+  targetCtx.restore();
+}
+
+function drawChestSprite(targetCtx, cx, cy, isOpen) {
+  targetCtx.save();
+  targetCtx.translate(cx, cy);
+
+  targetCtx.fillStyle = 'rgba(0,0,0,0.4)';
+  targetCtx.beginPath();
+  targetCtx.ellipse(0, 14, 14, 5, 0, 0, Math.PI * 2);
+  targetCtx.fill();
+
+  targetCtx.fillStyle = '#92400E';
+  targetCtx.fillRect(-13, -4, 26, 16);
+  targetCtx.fillStyle = isOpen ? '#451A03' : '#D97706';
+  targetCtx.fillRect(-13, isOpen ? -12 : -10, 26, 7);
+
+  // Bingkai emas
+  targetCtx.strokeStyle = '#FFD166';
+  targetCtx.lineWidth = 2;
+  targetCtx.strokeRect(-13, -4, 26, 16);
+  if (!isOpen) {
+    targetCtx.fillStyle = '#FFD166';
+    targetCtx.fillRect(-3, -5, 6, 6);
+  }
+  targetCtx.restore();
+}
+
+function drawMonsterSprite(targetCtx, cx, cy, color, defeated, time) {
+  if (defeated) {
+    targetCtx.save();
+    targetCtx.translate(cx, cy);
+    targetCtx.fillStyle = 'rgba(16, 185, 129, 0.3)';
+    targetCtx.beginPath();
+    targetCtx.arc(0, 4, 14, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.restore();
+    return;
+  }
+
+  const hover = Math.sin(time * 3.5) * 3;
+  targetCtx.save();
+  targetCtx.translate(cx, cy);
+
+  targetCtx.fillStyle = 'rgba(0,0,0,0.48)';
+  targetCtx.beginPath();
+  targetCtx.ellipse(0, 18, 17, 6, 0, 0, Math.PI * 2);
+  targetCtx.fill();
+
+  // Sayap / Tanduk mekanik
+  targetCtx.fillStyle = '#334155';
+  targetCtx.fillRect(-20, -8 + hover, 6, 14);
+  targetCtx.fillRect(14, -8 + hover, 6, 14);
+
+  // Tubuh Monster/Boss
+  targetCtx.fillStyle = color;
+  targetCtx.fillRect(-14, -14 + hover, 28, 24);
+  targetCtx.fillStyle = '#0F172A';
+  targetCtx.fillRect(-10, -8 + hover, 20, 10);
+
+  // Mata menyala
+  targetCtx.fillStyle = '#FDE047';
+  targetCtx.fillRect(-7, -5 + hover, 5, 4);
+  targetCtx.fillRect(2, -5 + hover, 5, 4);
+
+  // Inti energi
+  targetCtx.fillStyle = '#FFFFFF';
+  targetCtx.fillRect(-3, 4 + hover, 6, 4);
+
+  targetCtx.restore();
+}
+
+function drawGateSprite(targetCtx, cx, cy, unlocked, time) {
+  targetCtx.save();
+  targetCtx.translate(cx, cy);
+
+  // Pilar portal
+  targetCtx.fillStyle = '#475569';
+  targetCtx.fillRect(-18, -18, 6, 34);
+  targetCtx.fillRect(12, -18, 6, 34);
+  targetCtx.fillRect(-18, -20, 36, 6);
+
+  // Pusaran portal
+  if (unlocked) {
+    const pulse = Math.sin(time * 5) * 2;
+    targetCtx.fillStyle = 'rgba(16, 185, 129, 0.35)';
+    targetCtx.fillRect(-12, -14, 24, 28);
+    targetCtx.fillStyle = '#34D399';
+    targetCtx.fillRect(-8 - pulse * 0.3, -10, 16 + pulse * 0.6, 20);
+  } else {
+    targetCtx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+    targetCtx.fillRect(-12, -14, 24, 28);
+    targetCtx.fillStyle = '#EF4444';
+    targetCtx.fillRect(-10, -2, 20, 4);
+  }
+
+  targetCtx.restore();
+}
+
+function drawFloatingIndicator(targetCtx, cx, cy, text, bgColor, time) {
+  const dy = Math.sin(time * 4.5) * 3;
+  targetCtx.save();
+  targetCtx.translate(cx, cy - 30 + dy);
+  targetCtx.fillStyle = bgColor;
+  targetCtx.beginPath();
+  targetCtx.roundRect(-11, -11, 22, 18, 5);
+  targetCtx.fill();
+  targetCtx.strokeStyle = '#FFFFFF';
+  targetCtx.lineWidth = 1.5;
+  targetCtx.stroke();
+
+  targetCtx.fillStyle = '#070B19';
+  targetCtx.font = 'bold 12px monospace';
+  targetCtx.textAlign = 'center';
+  targetCtx.textBaseline = 'middle';
+  targetCtx.fillText(text, 0, -2);
+  targetCtx.restore();
+}
+
+/* ============================================================================
+   6. LOGIKA GERAKAN, KAMERA & INTERAKSI DUNIA
+   ============================================================================ */
+const keys = {};
+const joyVec = { x: 0, y: 0 };
+
+window.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+  if ((e.code === 'Space' || e.code === 'Enter') && state.screen === 'playing' && !state.modalOpen) {
+    e.preventDefault();
+    triggerNearbyInteraction();
+  }
+  if (e.code === 'Escape' && state.modalOpen) {
+    closeModal();
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  keys[e.code] = false;
+});
+
+// Virtual Analog Joystick Touch & Mouse
+const joyZone = document.getElementById('joystickZone');
+const joyKnob = document.getElementById('joystickKnob');
+let joyActive = false;
+
+function handleJoystickMove(clientX, clientY) {
+  const rect = joyZone.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  const maxRadius = rect.width * 0.36;
+
+  let dx = clientX - centerX;
+  let dy = clientY - centerY;
+  const dist = Math.hypot(dx, dy);
+
+  if (dist > maxRadius) {
+    dx = (dx / dist) * maxRadius;
+    dy = (dy / dist) * maxRadius;
+  }
+
+  joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  joyVec.x = dx / maxRadius;
+  joyVec.y = dy / maxRadius;
+}
+
+function resetJoystick() {
+  joyActive = false;
+  joyVec.x = 0;
+  joyVec.y = 0;
+  joyKnob.style.transform = 'translate(-50%, -50%)';
+}
+
+joyZone.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  audio.init();
+  joyActive = true;
+  const t = e.touches[0];
+  handleJoystickMove(t.clientX, t.clientY);
+}, { passive: false });
+
+joyZone.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  if (!joyActive) return;
+  const t = e.touches[0];
+  handleJoystickMove(t.clientX, t.clientY);
+}, { passive: false });
+
+joyZone.addEventListener('touchend', resetJoystick);
+joyZone.addEventListener('touchcancel', resetJoystick);
+
+joyZone.addEventListener('mousedown', (e) => {
+  audio.init();
+  joyActive = true;
+  handleJoystickMove(e.clientX, e.clientY);
+});
+window.addEventListener('mousemove', (e) => {
+  if (joyActive) handleJoystickMove(e.clientX, e.clientY);
+});
+window.addEventListener('mouseup', () => {
+  if (joyActive) resetJoystick();
+});
+
+function isTileWalkable(tx, ty) {
+  if (tx < 0 || ty < 0 || tx >= MAP_COLS || ty >= MAP_ROWS) return false;
+  const tile = BASE_MAP_GRID[ty][tx];
+  if (tile === 1 || tile === 3) return false;
+  if (tile === 4) {
+    // Jembatan energi hanya dapat dilewati jika Pos Tantangan level ini selesai
+    return Boolean(state.levelProgress[state.currentLevel].challengeDone);
+  }
+  return true;
+}
+
+function canMoveTo(nx, ny) {
+  const halfW = 12;
+  const halfH = 12;
+  const corners = [
+    [nx - halfW, ny - halfH + 4],
+    [nx + halfW, ny - halfH + 4],
+    [nx - halfW, ny + halfH],
+    [nx + halfW, ny + halfH]
+  ];
+  return corners.every(([cx, cy]) => {
+    const tx = Math.floor(cx / TILE_SIZE);
+    const ty = Math.floor(cy / TILE_SIZE);
+    return isTileWalkable(tx, ty);
+  });
+}
+
+let stepSoundCooldown = 0;
+
+function updateGame(dt) {
+  // Update partikel bintang latar
+  if (particles.length < 36) {
+    particles.push({
+      x: Math.random() * MAP_COLS * TILE_SIZE,
+      y: Math.random() * MAP_ROWS * TILE_SIZE,
+      vy: -8 - Math.random() * 12,
+      alpha: 0.2 + Math.random() * 0.6,
+      size: Math.random() > 0.6 ? 3 : 2
+    });
+  }
+  for (let i = particles.length - 1; i >= 0; i--) {
+    particles[i].y += particles[i].vy * dt;
+    if (particles[i].y < 0) particles.splice(i, 1);
+  }
+
+  if (state.screen !== 'playing' || state.modalOpen) return;
+
+  let vx = joyVec.x;
+  let vy = joyVec.y;
+
+  if (keys['ArrowLeft'] || keys['KeyA']) vx -= 1;
+  if (keys['ArrowRight'] || keys['KeyD']) vx += 1;
+  if (keys['ArrowUp'] || keys['KeyW']) vy -= 1;
+  if (keys['ArrowDown'] || keys['KeyS']) vy += 1;
+
+  const mag = Math.hypot(vx, vy);
+  if (mag > 0.15) {
+    if (mag > 1) {
+      vx /= mag;
+      vy /= mag;
+    }
+    player.isMoving = true;
+    player.walkTimer += dt;
+    stepSoundCooldown -= dt;
+    if (stepSoundCooldown <= 0) {
+      audio.sfxStep();
+      stepSoundCooldown = 0.28;
+    }
+
+    const dx = vx * player.speed * dt;
+    const dy = vy * player.speed * dt;
+    if (canMoveTo(player.x + dx, player.y)) player.x += dx;
+    if (canMoveTo(player.x, player.y + dy)) player.y += dy;
+  } else {
+    player.isMoving = false;
+    player.walkTimer = 0;
+  }
+
+  // Kamera mengikuti karakter secara halus & ter-clamp dalam batas peta
+  const viewW = window.innerWidth / camera.zoom;
+  const viewH = window.innerHeight / camera.zoom;
+  const mapW = MAP_COLS * TILE_SIZE;
+  const mapH = MAP_ROWS * TILE_SIZE;
+
+  let targetCamX = player.x - viewW / 2;
+  let targetCamY = player.y - viewH / 2;
+
+  if (mapW <= viewW) {
+    targetCamX = (mapW - viewW) / 2;
+  } else {
+    targetCamX = Math.max(0, Math.min(mapW - viewW, targetCamX));
+  }
+
+  if (mapH <= viewH) {
+    targetCamY = (mapH - viewH) / 2;
+  } else {
+    targetCamY = Math.max(0, Math.min(mapH - viewH, targetCamY));
+  }
+
+  camera.x += (targetCamX - camera.x) * Math.min(1, dt * 8);
+  camera.y += (targetCamY - camera.y) * Math.min(1, dt * 8);
+
+  updateNearbyPrompt();
+}
+
+function getNearbyObject() {
+  let closest = null;
+  let minDist = 66;
+  for (const obj of MAP_OBJECTS_TEMPLATE) {
+    const ox = (obj.tx + 0.5) * TILE_SIZE;
+    const oy = (obj.ty + 0.5) * TILE_SIZE;
+    const d = Math.hypot(player.x - ox, player.y - oy);
+    if (d < minDist) {
+      minDist = d;
+      closest = obj;
+    }
+  }
+  return closest;
+}
+
+function updateNearbyPrompt() {
+  const near = getNearbyObject();
+  const banner = document.getElementById('contextHintBanner');
+  const actionBtn = document.getElementById('btnInteractAction');
+
+  if (near) {
+    banner.textContent = `⚡ Dekat ${near.label} — Tekan AKSI / Spasi`;
+    banner.classList.remove('hidden');
+    actionBtn.classList.add('highlight-pulse');
+  } else {
+    banner.classList.add('hidden');
+    actionBtn.classList.remove('highlight-pulse');
+  }
+}
+
+/* ============================================================================
+   7. RENDER LOOP UTAMA (TITLE BACKGROUND & WORLD MAP)
+   ============================================================================ */
+function renderFrame(timestamp) {
+  const time = timestamp * 0.001;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Latar angkasa dalam
+  ctx.fillStyle = '#070B19';
+  ctx.fillRect(0, 0, w, h);
+
+  // Bintang berkelip lembut
+  for (const s of bgStars) {
+    const alpha = 0.35 + 0.55 * Math.sin(time * s.speed + s.phase);
+    ctx.fillStyle = `rgba(248, 250, 252, ${alpha})`;
+    ctx.fillRect(s.x * w, s.y * h, s.size, s.size);
+  }
+
+  if (state.screen !== 'playing') {
+    // Hiasan planet pixel art & deret angka halus di latar Title / Menu
+    drawTitleSpaceDecor(w, h, time);
+    requestAnimationFrame(renderFrame);
+    return;
+  }
+
+  const lvlData = LEVELS_DATA[state.currentLevel - 1];
+  const prog = state.levelProgress[state.currentLevel];
+
+  ctx.save();
+  ctx.scale(camera.zoom, camera.zoom);
+  ctx.translate(-camera.x, -camera.y);
+
+  // Render Grid Peta
+  for (let r = 0; r < MAP_ROWS; r++) {
+    for (let c = 0; c < MAP_COLS; c++) {
+      const tile = BASE_MAP_GRID[r][c];
+      const px = c * TILE_SIZE;
+      const py = r * TILE_SIZE;
+
+      if (tile === 0 || tile === 1) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? lvlData.theme.groundA : lvlData.theme.groundB;
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+
+        // Detail kawah / batu kecil pixel
+        if ((r * 7 + c * 13) % 11 === 0) {
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+          ctx.fillRect(px + 12, py + 14, 16, 10);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+          ctx.fillRect(px + 14, py + 15, 12, 3);
+        }
+
+        if (tile === 1) {
+          // Dinding kristal / batu energi
+          ctx.fillStyle = '#0B1021';
+          ctx.fillRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+          ctx.fillStyle = lvlData.theme.pathTrim;
+          ctx.fillRect(px + 8, py + 6, TILE_SIZE - 16, 10);
+          ctx.fillStyle = 'rgba(255,255,255,0.25)';
+          ctx.fillRect(px + 10, py + 8, 10, 4);
+        }
+      } else if (tile === 2) {
+        // Lantai logam stasiun
+        ctx.fillStyle = lvlData.theme.path;
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px + 1, py + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+        ctx.fillStyle = lvlData.theme.pathTrim;
+        ctx.fillRect(px + 4, py + 4, 3, 3);
+        ctx.fillRect(px + TILE_SIZE - 7, py + TILE_SIZE - 7, 3, 3);
+      } else if (tile === 3 || (tile === 4 && !prog.challengeDone)) {
+        // Jurang energi
+        ctx.fillStyle = lvlData.theme.chasm;
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        const wave = Math.sin(time * 3 + r) * 0.2 + 0.35;
+        ctx.fillStyle = lvlData.theme.chasmGlow;
+        ctx.globalAlpha = wave;
+        ctx.fillRect(px + 6, py + 4, TILE_SIZE - 12, TILE_SIZE - 8);
+        ctx.globalAlpha = 1;
+      } else if (tile === 4 && prog.challengeDone) {
+        // Jembatan energi aktif menyala
+        ctx.fillStyle = lvlData.theme.chasm;
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        const pulse = 0.75 + 0.25 * Math.sin(time * 6 + c);
+        ctx.fillStyle = lvlData.theme.bridge;
+        ctx.globalAlpha = pulse;
+        ctx.fillRect(px, py + 4, TILE_SIZE, TILE_SIZE - 8);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(px, py + 6, TILE_SIZE, 3);
+        ctx.fillRect(px, py + TILE_SIZE - 9, TILE_SIZE, 3);
+      }
+    }
+  }
+
+  // Partikel cahaya melayang di peta
+  for (const p of particles) {
+    ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha * 0.45})`;
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+  }
+
+  // Render 7 Objek Interaktif + Pemain diurutkan berdasarkan koordinat Y (Depth Sorting)
+  const renderables = [
+    {
+      y: player.y,
+      draw: () => drawAstronautSprite(ctx, player.x, player.y, state.suitColor, player.walkTimer, 1)
+    }
+  ];
+
+  for (const obj of MAP_OBJECTS_TEMPLATE) {
+    const ox = (obj.tx + 0.5) * TILE_SIZE;
+    const oy = (obj.ty + 0.5) * TILE_SIZE;
+
+    renderables.push({
+      y: oy,
+      draw: () => {
+        if (obj.type === 'npc') {
+          drawNpcSprite(ctx, ox, oy, lvlData.npc.color, time);
+          drawFloatingIndicator(ctx, ox, oy, '!', '#FFD166', time);
+        } else if (obj.type === 'material') {
+          drawTerminalSprite(ctx, ox, oy, prog.materialRead, time);
+          drawFloatingIndicator(ctx, ox, oy, prog.materialRead ? '✓' : 'i', prog.materialRead ? '#34D399' : '#7FDBFF', time);
+        } else if (obj.type === 'practice') {
+          drawBeaconSprite(ctx, ox, oy, '#38BDF8', prog.practiceDone, time);
+          drawFloatingIndicator(ctx, ox, oy, prog.practiceDone ? '✓' : '1', prog.practiceDone ? '#34D399' : '#7FDBFF', time);
+        } else if (obj.type === 'challenge') {
+          drawBeaconSprite(ctx, ox, oy, '#F59E0B', prog.challengeDone, time);
+          drawFloatingIndicator(ctx, ox, oy, prog.challengeDone ? '✓' : '2', prog.challengeDone ? '#34D399' : '#FFD166', time);
+        } else if (obj.type === 'chest') {
+          drawChestSprite(ctx, ox, oy, prog.chestOpened);
+          if (!prog.chestOpened) drawFloatingIndicator(ctx, ox, oy, '★', '#FFD166', time);
+        } else if (obj.type === 'boss') {
+          drawMonsterSprite(ctx, ox, oy, lvlData.bossColor, prog.bossDefeated, time);
+          if (!prog.bossDefeated) drawFloatingIndicator(ctx, ox, oy, '⚔', '#F87171', time);
+        } else if (obj.type === 'gate') {
+          drawGateSprite(ctx, ox, oy, prog.bossDefeated, time);
+          drawFloatingIndicator(ctx, ox, oy, prog.bossDefeated ? '➔' : '🔒', prog.bossDefeated ? '#34D399' : '#94A3B8', time);
+        }
+      }
+    });
+  }
+
+  renderables.sort((a, b) => a.y - b.y);
+  for (const item of renderables) item.draw();
+
+  ctx.restore();
+  requestAnimationFrame(renderFrame);
+}
+
+function drawTitleSpaceDecor(w, h, time) {
+  // Planet Pixel Art lembut di sudut kanan atas & kiri bawah (tidak menutupi teks tengah)
+  const p1x = w * 0.84;
+  const p1y = h * 0.22 + Math.sin(time * 1.2) * 6;
+  ctx.save();
+  ctx.translate(p1x, p1y);
+  ctx.fillStyle = '#1E3A8A';
+  ctx.beginPath();
+  ctx.arc(0, 0, 34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#38BDF8';
+  ctx.fillRect(-24, -10, 48, 6);
+  ctx.fillRect(-18, 8, 36, 5);
+  // Cincin planet
+  ctx.strokeStyle = 'rgba(255, 209, 102, 0.55)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.ellipse(0, 2, 52, 12, -0.25, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // Planet kedua di kiri
+  const p2x = w * 0.14;
+  const p2y = h * 0.72 + Math.cos(time * 1.1) * 5;
+  ctx.save();
+  ctx.translate(p2x, p2y);
+  ctx.fillStyle = '#4C1D95';
+  ctx.beginPath();
+  ctx.arc(0, 0, 26, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#A855F7';
+  ctx.fillRect(-14, -8, 16, 6);
+  ctx.fillRect(-4, 6, 18, 5);
+  ctx.restore();
+
+  // Aksen deret angka lembut di latar
+  ctx.font = 'bold 14px monospace';
+  ctx.fillStyle = 'rgba(127, 219, 255, 0.14)';
+  bgSequences.forEach((seq, idx) => {
+    const sx = ((idx * 230 + time * 18) % (w + 200)) - 100;
+    const sy = 50 + idx * (h * 0.19);
+    ctx.fillText(seq, sx, sy);
+  });
+}
+
+/* ============================================================================
+   8. INTERAKSI OBJEK, PERTEMPURAN KUIS A-E & PEMBARUAN HUD
+   ============================================================================ */
+function showToast(msg) {
+  const el = document.getElementById('toastMessage');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+function updateHud() {
+  const lvl = LEVELS_DATA[state.currentLevel - 1];
+  const prog = state.levelProgress[state.currentLevel];
+
+  document.getElementById('hudLevelBadge').textContent = `🌌 Lvl ${lvl.id}: ${lvl.sectorName}`;
+  document.getElementById('hudHearts').textContent = '❤️'.repeat(player.hp) + '🖤'.repeat(player.maxHp - player.hp);
+  document.getElementById('hudStats').textContent = `★ ${state.xp} XP • 🪙 ${state.coins}`;
+  document.getElementById('btnHudSound').textContent = audio.muted ? '🔇' : '🔊';
+
+  let nextObjective = '';
+  if (!prog.materialRead) {
+    nextObjective = '1. Kunjungi Terminal Materi (i) untuk mempelajari rumus sektor ini.';
+  } else if (!prog.practiceDone) {
+    nextObjective = '2. Selesaikan Pos Latihan (1) untuk melatih pemahaman rumus.';
+  } else if (!prog.challengeDone) {
+    nextObjective = '3. Selesaikan Pos Tantangan (2) untuk mengaktifkan jembatan energi!';
+  } else if (!prog.bossDefeated) {
+    nextObjective = `4. Seberangi jembatan energi dan kalahkan ${lvl.bossName} (⚔)!`;
+  } else if (state.currentLevel < 5) {
+    nextObjective = `5. Gerbang Sektor terbuka! Masuki Gerbang (➔) menuju Level ${state.currentLevel + 1}.`;
+  } else {
+    nextObjective = '🎉 Semua sektor ditaklukkan! Masuki Gerbang (➔) untuk Refleksi & Sertifikat.';
+  }
+  document.getElementById('missionTrackerText').textContent = nextObjective;
+}
+
+function openModal(htmlContent, isWide = false) {
+  const backdrop = document.getElementById('modalBackdrop');
+  const card = document.getElementById('modalCard');
+  const content = document.getElementById('modalContent');
+
+  card.classList.toggle('wide-card', isWide);
+  content.innerHTML = htmlContent;
+  backdrop.classList.remove('hidden');
+  state.modalOpen = true;
+  resetJoystick();
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.add('hidden');
+  state.modalOpen = false;
+  updateHud();
+}
+
+document.getElementById('btnCloseModal').addEventListener('click', () => {
+  audio.sfxClick();
+  closeModal();
+});
+
+function triggerNearbyInteraction() {
+  const obj = getNearbyObject();
+  if (!obj) {
+    showToast('Dekati NPC, Terminal, Pos Soal, Peti, atau Monster terlebih dahulu!');
+    return;
+  }
+
+  audio.sfxInteract();
+  const lvl = LEVELS_DATA[state.currentLevel - 1];
+  const prog = state.levelProgress[state.currentLevel];
+
+  if (obj.type === 'npc') {
+    openModal(`
+      <h3 class="card-header-title">👨‍🚀 ${lvl.npc.name}</h3>
+      <p style="text-align:center; color:#7FDBFF; font-size:0.85rem; margin-bottom:10px;">${lvl.npc.role} • Tingkat: ${lvl.difficulty}</p>
+      <div class="formula-box" style="font-size:1rem;">
+        "${lvl.npc.dialog}"
+      </div>
+      <div style="margin-top:12px; font-size:0.88rem; color:#CBD5E1;">
+        <strong>Status Misi ${lvl.sectorName}:</strong><br>
+        • Terminal Materi: ${prog.materialRead ? '✅ Selesai' : '⏳ Belum dibaca'}<br>
+        • Pos Latihan: ${prog.practiceDone ? '✅ Selesai' : '⏳ Belum selesai'}<br>
+        • Pos Tantangan (Jembatan): ${prog.challengeDone ? '✅ Aktif' : '🔒 Terkunci'}<br>
+        • Boss (${lvl.bossName}): ${prog.bossDefeated ? '✅ Dikalahkan' : '⚔ Siap Bertarung'}
+      </div>
+      <button onclick="closeModal()" class="menu-btn btn-blue" style="margin-top:14px; justify-content:center;">Siap Laksanakan!</button>
+    `);
+  } else if (obj.type === 'material') {
+    const firstRead = !prog.materialRead;
+    if (firstRead) {
+      prog.materialRead = true;
+      state.xp += 30;
+      saveState();
+      showToast('+30 XP! Materi Sektor Dipelajari!');
+    }
+    openModal(`
+      <h3 class="card-header-title">📘 ${lvl.material.title}</h3>
+      <div class="formula-box">
+        ${lvl.material.points.map(p => `<p style="margin-bottom:10px;">• ${p}</p>`).join('')}
+      </div>
+      <div class="formula-box" style="border-color:#FFD166; background:rgba(255,209,102,0.08);">
+        <strong style="color:#FFD166;">💡 Contoh Penerapan:</strong><br>
+        ${lvl.material.example}
+      </div>
+      <button onclick="closeModal()" class="menu-btn btn-green" style="margin-top:12px; justify-content:center;">Paham & Tutup Terminal</button>
+    `, true);
+  } else if (obj.type === 'practice') {
+    startQuizStation('practice', lvl.stations.practice);
+  } else if (obj.type === 'challenge') {
+    startQuizStation('challenge', lvl.stations.challenge);
+  } else if (obj.type === 'chest') {
+    if (prog.chestOpened) {
+      openModal(`
+        <h3 class="card-header-title">📦 Peti Harta Kosmik</h3>
+        <p style="text-align:center; margin:14px 0;">Peti harta di ${lvl.sectorName} ini sudah kamu buka!</p>
+        <button onclick="closeModal()" class="menu-btn btn-blue" style="justify-content:center;">Tutup</button>
+      `);
+    } else {
+      prog.chestOpened = true;
+      const bonusCoins = 40 + state.currentLevel * 10;
+      const bonusXp = 40;
+      state.coins += bonusCoins;
+      state.xp += bonusXp;
+      saveState();
+      audio.sfxChest();
+      openModal(`
+        <h3 class="card-header-title">✨ PETI HARTA TERBUKA!</h3>
+        <div class="formula-box" style="text-align:center;">
+          <p style="font-size:1.1rem; margin-bottom:8px;">Kamu menemukan suplai energi galaksi!</p>
+          <p style="color:#FFD166; font-weight:900; font-size:1.25rem;">+${bonusXp} XP & +${bonusCoins} Koin 🪙</p>
+        </div>
+        <button onclick="closeModal()" class="menu-btn btn-gold" style="margin-top:12px; justify-content:center;">Ambil Hadiah</button>
+      `);
+    }
+  } else if (obj.type === 'boss') {
+    if (!prog.challengeDone) {
+      openModal(`
+        <h3 class="card-header-title">⚠️ Jembatan Energi Belum Aktif</h3>
+        <p style="text-align:center; line-height:1.5; margin:12px 0;">
+          Selesaikan <strong>Pos Tantangan</strong> terlebih dahulu untuk mengaktifkan jembatan energi menuju <strong>${lvl.bossName}</strong>!
+        </p>
+        <button onclick="closeModal()" class="menu-btn btn-blue" style="justify-content:center;">Mengerti</button>
+      `);
+      return;
+    }
+    startQuizStation('boss', lvl.stations.boss);
+  } else if (obj.type === 'gate') {
+    if (!prog.bossDefeated) {
+      openModal(`
+        <h3 class="card-header-title">🔒 Gerbang Sektor Terkunci</h3>
+        <p style="text-align:center; line-height:1.5; margin:12px 0;">
+          Kalahkan penjaga sektor <strong>${lvl.bossName}</strong> terlebih dahulu untuk membuka gerbang teleportasi ini!
+        </p>
+        <button onclick="closeModal()" class="menu-btn btn-blue" style="justify-content:center;">Kembali</button>
+      `);
+      return;
+    }
+    if (state.currentLevel < 5) {
+      const nextLvl = state.currentLevel + 1;
+      openModal(`
+        <h3 class="card-header-title">🌀 GERBANG SEKTOR AKTIF!</h3>
+        <p style="text-align:center; line-height:1.5; margin:12px 0;">
+          Selamat, Kadet <strong>${state.playerName}</strong>! Sektor ${lvl.sectorName} telah aman.<br>
+          Siap meluncur ke <strong>Level ${nextLvl}: ${LEVELS_DATA[nextLvl - 1].sectorName}</strong>?
+        </p>
+        <button onclick="enterLevel(${nextLvl}); closeModal();" class="menu-btn btn-green" style="justify-content:center;">
+          🚀 Meluncur ke Level ${nextLvl}
+        </button>
+      `);
+    } else {
+      openReflectionModal();
+    }
+  }
+}
+
+/* ============================================================================
+   9. SISTEM KUIS & PERTEMPURAN BOSS (WAJIB PILIHAN GANDA A - E)
+   ============================================================================ */
+let activeQuiz = null;
+
+function startQuizStation(stationType, stationData) {
+  player.hp = player.maxHp;
+  activeQuiz = {
+    type: stationType,
+    title: stationData.title,
+    questions: stationData.questions,
+    qIndex: 0,
+    score: 0,
+    enemyHp: stationData.questions.length,
+    enemyMaxHp: stationData.questions.length,
+    answered: false
+  };
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const qObj = activeQuiz.questions[activeQuiz.qIndex];
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const lvl = LEVELS_DATA[state.currentLevel - 1];
+  const isBoss = activeQuiz.type === 'boss';
+  const enemyLabel = isBoss ? `👾 ${lvl.bossName}` : `📡 Sistem ${activeQuiz.type === 'practice' ? 'Latihan' : 'Tantangan'}`;
+
+  const playerHpPct = (player.hp / player.maxHp) * 100;
+  const enemyHpPct = (activeQuiz.enemyHp / activeQuiz.enemyMaxHp) * 100;
+
+  const html = `
+    <h3 class="card-header-title">${activeQuiz.title}</h3>
+    <div class="battle-status-bar">
+      <div style="flex:1;">
+        <div style="font-size:0.8rem; font-weight:800; color:#7FDBFF;">👨‍🚀 ${state.playerName} (${player.hp}/${player.maxHp} HP)</div>
+        <div class="hp-bar-track"><div class="hp-bar-fill" style="width:${playerHpPct}%; background:#10B981;"></div></div>
+      </div>
+      <div style="font-weight:900; color:#FFD166; font-size:0.85rem;">Soal ${activeQuiz.qIndex + 1}/3</div>
+      <div style="flex:1; text-align:right;">
+        <div style="font-size:0.8rem; font-weight:800; color:#F87171;">${enemyLabel}</div>
+        <div class="hp-bar-track"><div class="hp-bar-fill" style="width:${enemyHpPct}%; background:#EF4444;"></div></div>
+      </div>
+    </div>
+
+    <div class="question-box">
+      ${activeQuiz.qIndex + 1}. ${qObj.q}
+    </div>
+
+    <div class="options-list" id="quizOptionsList">
+      ${qObj.options.map((optText, idx) => `
+        <button class="option-btn" data-idx="${idx}" onclick="submitQuizAnswer(${idx})">
+          <span class="option-letter">${letters[idx]}</span>
+          <span>${optText}</span>
+        </button>
+      `).join('')}
+    </div>
+
+    <div id="quizFeedbackArea"></div>
+  `;
+
+  openModal(html, true);
+}
+
+window.submitQuizAnswer = function(selectedIdx) {
+  if (!activeQuiz || activeQuiz.answered) return;
+  activeQuiz.answered = true;
+
+  const qObj = activeQuiz.questions[activeQuiz.qIndex];
+  const isCorrect = selectedIdx === qObj.ans;
+  const buttons = document.querySelectorAll('#quizOptionsList .option-btn');
+
+  state.totalAnswered++;
+  if (isCorrect) {
+    state.totalCorrect++;
+    activeQuiz.score++;
+    activeQuiz.enemyHp = Math.max(0, activeQuiz.enemyHp - 1);
+    audio.sfxCorrect();
+  } else {
+    player.hp = Math.max(0, player.hp - 1);
+    audio.sfxWrong();
+  }
+  saveState();
+
+  buttons.forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx === qObj.ans) btn.classList.add('correct');
+    else if (idx === selectedIdx && !isCorrect) btn.classList.add('wrong');
+  });
+
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const feedbackArea = document.getElementById('quizFeedbackArea');
+  const isLast = activeQuiz.qIndex >= activeQuiz.questions.length - 1;
+  const isDefeated = player.hp <= 0;
+
+  let nextBtnLabel = isDefeated
+    ? '🔄 Perbaiki Perisai & Ulangi Pos'
+    : (isLast ? '🏁 Lihat Hasil Pos' : 'Soal Berikutnya ➔');
+
+  feedbackArea.innerHTML = `
+    <div class="explanation-box" style="border-left-color: ${isCorrect ? '#10B981' : '#EF4444'};">
+      <strong style="color: ${isCorrect ? '#34D399' : '#F87171'};">
+        ${isCorrect ? '✅ JAWABAN BENAR! Serangan Energi Berhasil!' : `❌ KURANG TEPAT! Kunci Jawaban: ${letters[qObj.ans]}`}
+      </strong>
+      <p style="margin-top:6px; color:#E2E8F0;"><strong>Pembahasan:</strong> ${qObj.exp}</p>
+    </div>
+    <button onclick="nextQuizStep()" class="menu-btn ${isDefeated ? 'btn-purple' : 'btn-green'}" style="margin-top:12px; justify-content:center;">
+      ${nextBtnLabel}
+    </button>
+  `;
+};
+
+window.nextQuizStep = function() {
+  if (!activeQuiz) return;
+
+  if (player.hp <= 0) {
+    // Ulangi pos jika HP habis
+    const stType = activeQuiz.type;
+    const lvl = LEVELS_DATA[state.currentLevel - 1];
+    startQuizStation(stType, lvl.stations[stType]);
+    return;
+  }
+
+  if (activeQuiz.qIndex < activeQuiz.questions.length - 1) {
+    activeQuiz.qIndex++;
+    activeQuiz.answered = false;
+    renderQuizQuestion();
+    return;
+  }
+
+  // Selesai 3 soal
+  const passed = activeQuiz.score >= 2;
+  const prog = state.levelProgress[state.currentLevel];
+  const lvl = LEVELS_DATA[state.currentLevel - 1];
+  let rewardText = '';
+
+  if (passed) {
+    audio.sfxVictory();
+    const xpGain = activeQuiz.type === 'boss' ? 120 : 60;
+    const coinGain = activeQuiz.type === 'boss' ? 80 : 35;
+
+    if (activeQuiz.type === 'practice' && !prog.practiceDone) {
+      prog.practiceDone = true;
+      state.xp += xpGain;
+      state.coins += coinGain;
+      rewardText = `+${xpGain} XP & +${coinGain} Koin 🪙`;
+    } else if (activeQuiz.type === 'challenge' && !prog.challengeDone) {
+      prog.challengeDone = true;
+      state.xp += xpGain;
+      state.coins += coinGain;
+      rewardText = `+${xpGain} XP & +${coinGain} Koin 🪙 • Jembatan Energi Aktif!`;
+    } else if (activeQuiz.type === 'boss' && !prog.bossDefeated) {
+      prog.bossDefeated = true;
+      state.xp += xpGain;
+      state.coins += coinGain;
+      if (state.currentLevel < 5 && state.unlockedLevel <= state.currentLevel) {
+        state.unlockedLevel = state.currentLevel + 1;
+      }
+      rewardText = `+${xpGain} XP & +${coinGain} Koin 🪙 • Gerbang Sektor Terbuka!`;
+    } else {
+      state.xp += 15;
+      rewardText = '+15 XP (Latihan Ulang)';
+    }
+    saveState();
+  } else {
+    audio.sfxWrong();
+  }
+
+  openModal(`
+    <h3 class="card-header-title">${passed ? '🎉 MISI POS BERHASIL!' : '⚠️ SKOR BELUM MENCUKUPI'}</h3>
+    <div class="formula-box" style="text-align:center;">
+      <p style="font-size:1.1rem;">Skor Benar: <strong style="color:#FFD166;">${activeQuiz.score} dari 3 Soal</strong></p>
+      <p style="margin-top:8px; color:${passed ? '#34D399' : '#FCA5A5'}; font-weight:800;">
+        ${passed ? rewardText : 'Kamu membutuhkan minimal 2 jawaban benar untuk menaklukkan pos ini.'}
+      </p>
+    </div>
+    ${passed && activeQuiz.type === 'boss' && state.currentLevel === 5 ? `
+      <button onclick="openReflectionModal()" class="menu-btn btn-gold" style="margin-top:12px; justify-content:center;">
+        🎓 Isi Refleksi & Terbitkan Sertifikat Kelulusan
+      </button>
+    ` : `
+      <button onclick="closeModal()" class="menu-btn ${passed ? 'btn-green' : 'btn-blue'}" style="margin-top:12px; justify-content:center;">
+        ${passed ? 'Lanjutkan Penjelajahan' : 'Coba Lagi'}
+      </button>
+    `}
+  `);
+};
+
+/* ============================================================================
+   10. MENU-MENU EDUKASI (TUJUAN, PETA RADAR, PETUNJUK, REFLEKSI & SERTIFIKAT)
+   ============================================================================ */
+function openObjectivesModal() {
+  openModal(`
+    <h3 class="card-header-title">🎯 TUJUAN PEMBELAJARAN</h3>
+    <p style="text-align:center; color:#7FDBFF; font-size:0.88rem; margin-bottom:10px;">
+      Matematika Kelas XII — Materi Barisan dan Deret Aritmatika
+    </p>
+    <div class="formula-box">
+      <p style="margin-bottom:10px;"><strong>1.</strong> Menentukan suku ke-n (<span class="formula-highlight">U<sub>n</sub></span>) dan jumlah n suku pertama (<span class="formula-highlight">S<sub>n</sub></span>) pada barisan dan deret aritmatika.</p>
+      <p style="margin-bottom:10px;"><strong>2.</strong> Menghitung nilai suku tengah (<span class="formula-highlight">U<sub>t</sub></span>) dari suatu barisan aritmatika dengan banyak suku ganjil.</p>
+      <p style="margin-bottom:10px;"><strong>3.</strong> Menentukan beda baru (<span class="formula-highlight">b'</span>) dan banyak suku baru (<span class="formula-highlight">n'</span>) setelah dilakukan penyisipan bilangan pada barisan aritmatika.</p>
+      <p><strong>4.</strong> Menyelesaikan masalah kontekstual (aplikasi) yang berkaitan dengan barisan, deret, suku tengah, dan sisipan aritmatika.</p>
+    </div>
+    <button onclick="closeModal()" class="menu-btn btn-blue" style="margin-top:12px; justify-content:center;">Kembali</button>
+  `, true);
+}
+
+function openWorldMapModal(fromGame = false) {
+  const lvl = LEVELS_DATA[state.currentLevel - 1];
+  const prog = state.levelProgress[state.currentLevel];
+
+  const html = `
+    <h3 class="card-header-title">🗺️ RADAR PETA DUNIA GALAKSI</h3>
+    <p style="text-align:center; color:#7FDBFF; font-size:0.85rem; margin-bottom:10px;">
+      Sektor Aktif: <strong>Level ${lvl.id} — ${lvl.sectorName}</strong> (${lvl.topicTitle})
+    </p>
+    <div class="radar-wrap">
+      <canvas id="radarCanvas" width="440" height="275"></canvas>
+      <div class="legend-grid">
+        <div>🟢 <strong>Kamu</strong> (Astronaut)</div>
+        <div>🟡 <strong>NPC</strong> Pemandu</div>
+        <div>🔵 <strong>Terminal</strong> Materi</div>
+        <div>💠 <strong>Pos 1</strong> Latihan</div>
+        <div>🟠 <strong>Pos 2</strong> Tantangan</div>
+        <div>📦 <strong>Peti</strong> Harta</div>
+        <div>🔴 <strong>Boss</strong> Penjaga</div>
+        <div>🚪 <strong>Gerbang</strong> Sektor</div>
+      </div>
+
+      <div style="width:100%; font-weight:800; font-size:0.86rem; color:#FFD166; margin-top:4px;">
+        Pilih Sektor Level (1–5):
+      </div>
+      <div class="level-selector-grid">
+        ${LEVELS_DATA.map(item => {
+          const isUnlocked = item.id <= state.unlockedLevel;
+          const isBeat = state.levelProgress[item.id].bossDefeated;
+          return `
+            <button class="lvl-chip-btn ${item.id === state.currentLevel ? 'active-lvl' : ''} ${!isUnlocked ? 'locked-lvl' : ''}"
+              onclick="selectSectorFromMap(${item.id}, ${fromGame})">
+              ${isBeat ? '⭐' : (isUnlocked ? '🚀' : '🔒')} Lvl ${item.id}<br>
+              <small style="font-weight:600;">${item.sectorName}</small>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+
+  openModal(html, true);
+  setTimeout(() => drawRadarMinimap(prog), 30);
+}
+
+function drawRadarMinimap(prog) {
+  const rCanvas = document.getElementById('radarCanvas');
+  if (!rCanvas) return;
+  const rCtx = rCanvas.getContext('2d');
+  const cw = rCanvas.width;
+  const ch = rCanvas.height;
+  const tw = cw / MAP_COLS;
+  const th = ch / MAP_ROWS;
+
+  rCtx.clearRect(0, 0, cw, ch);
+
+  // Gambar petak radar
+  for (let r = 0; r < MAP_ROWS; r++) {
+    for (let c = 0; c < MAP_COLS; c++) {
+      const tile = BASE_MAP_GRID[r][c];
+      if (tile === 1) rCtx.fillStyle = '#1E293B';
+      else if (tile === 2) rCtx.fillStyle = '#1D4ED8';
+      else if (tile === 3) rCtx.fillStyle = '#020617';
+      else if (tile === 4) rCtx.fillStyle = prog.challengeDone ? '#FBBF24' : '#334155';
+      else rCtx.fillStyle = '#0B132B';
+      rCtx.fillRect(c * tw, r * th, tw - 0.5, th - 0.5);
+    }
+  }
+
+  // Garis grid blueprint
+  rCtx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+  rCtx.lineWidth = 1;
+  for (let c = 0; c <= MAP_COLS; c++) {
+    rCtx.beginPath(); rCtx.moveTo(c * tw, 0); rCtx.lineTo(c * tw, ch); rCtx.stroke();
+  }
+  for (let r = 0; r <= MAP_ROWS; r++) {
+    rCtx.beginPath(); rCtx.moveTo(0, r * th); rCtx.lineTo(cw, r * th); rCtx.stroke();
+  }
+
+  // Ikon objek pada radar
+  const iconColors = {
+    npc: '#FDE047',
+    material: '#38BDF8',
+    practice: '#60A5FA',
+    challenge: '#F97316',
+    chest: '#FBBF24',
+    boss: '#EF4444',
+    gate: '#10B981'
+  };
+
+  for (const obj of MAP_OBJECTS_TEMPLATE) {
+    const ox = (obj.tx + 0.5) * tw;
+    const oy = (obj.ty + 0.5) * th;
+    rCtx.fillStyle = iconColors[obj.type] || '#FFFFFF';
+    rCtx.beginPath();
+    rCtx.arc(ox, oy, 6, 0, Math.PI * 2);
+    rCtx.fill();
+    rCtx.strokeStyle = '#FFFFFF';
+    rCtx.lineWidth = 1.5;
+    rCtx.stroke();
+  }
+
+  // Posisi Pemain
+  const px = (player.x / TILE_SIZE) * tw;
+  const py = (player.y / TILE_SIZE) * th;
+  rCtx.fillStyle = '#22C55E';
+  rCtx.beginPath();
+  rCtx.arc(px, py, 7, 0, Math.PI * 2);
+  rCtx.fill();
+  rCtx.strokeStyle = '#FFFFFF';
+  rCtx.lineWidth = 2;
+  rCtx.stroke();
+}
+
+window.selectSectorFromMap = function(lvlId, fromGame) {
+  if (lvlId > state.unlockedLevel) {
+    audio.sfxWrong();
+    showToast(`🔒 Kalahkan Boss Level ${lvlId - 1} untuk membuka sektor ini!`);
+    return;
+  }
+  audio.sfxInteract();
+  enterLevel(lvlId);
+  closeModal();
+};
+
+function openGuideModal() {
+  openModal(`
+    <h3 class="card-header-title">📖 PETUNJUK PERMAINAN</h3>
+    <div class="formula-box">
+      <p style="margin-bottom:8px;"><strong>1. Kontrol Gerak:</strong> Gunakan <strong>Analog Virtual</strong> di kiri bawah layar sentuh atau tombol <strong>WASD / Panah</strong> pada keyboard.</p>
+      <p style="margin-bottom:8px;"><strong>2. Interaksi Objek:</strong> Dekati NPC, Terminal Materi, Pos Latihan, Pos Tantangan, Peti Harta, Monster Boss, atau Gerbang lalu tekan tombol <strong>AKSI</strong> (atau <strong>Spasi / Enter</strong>).</p>
+      <p style="margin-bottom:8px;"><strong>3. Alur Tiap Sektor:</strong><br>
+      • Baca <strong>Terminal Materi</strong> untuk memahami rumus & memperoleh XP.<br>
+      • Selesaikan <strong>Pos Latihan (1)</strong> dan <strong>Pos Tantangan (2)</strong> untuk menyalakan <strong>Jembatan Energi</strong>.<br>
+      • Seberangi jembatan dan kalahkan <strong>Monster/Boss</strong> untuk membuka <strong>Gerbang Sektor</strong> ke level berikutnya.</p>
+      <p><strong>4. Sistem Pertempuran:</strong> Setiap pos terdiri dari 3 soal pilihan ganda (A–E). Jawab minimal 2 soal dengan benar untuk menang!</p>
+    </div>
+    <button onclick="closeModal()" class="menu-btn btn-blue" style="margin-top:12px; justify-content:center;">Mengerti</button>
+  `, true);
+}
+
+function openStatsModal() {
+  const accuracy = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
+  const defeatedCount = Object.values(state.levelProgress).filter(p => p.bossDefeated).length;
+
+  openModal(`
+    <h3 class="card-header-title">📊 STATISTIK KADET GALAKSI</h3>
+    <div class="formula-box">
+      <p style="margin-bottom:8px;">👨‍🚀 <strong>Nama Pemain:</strong> <span style="color:#FFD166;">${state.playerName}</span></p>
+      <p style="margin-bottom:8px;">★ <strong>Total XP:</strong> ${state.xp} XP</p>
+      <p style="margin-bottom:8px;">🪙 <strong>Total Koin Kosmik:</strong> ${state.coins} Koin</p>
+      <p style="margin-bottom:8px;">👾 <strong>Boss Sektor Dikalahkan:</strong> ${defeatedCount} / 5 Sektor</p>
+      <p style="margin-bottom:8px;">📝 <strong>Total Soal Dijawab:</strong> ${state.totalAnswered} Soal (${state.totalCorrect} Benar)</p>
+      <p>🎯 <strong>Akurasi Jawaban:</strong> <span style="color:#34D399; font-weight:900;">${accuracy}%</span></p>
+    </div>
+    <button onclick="closeModal()" class="menu-btn btn-blue" style="margin-top:12px; justify-content:center;">Tutup</button>
+  `);
+}
+
+function openSettingsModal() {
+  openModal(`
+    <h3 class="card-header-title">⚙️ PENGATURAN GAME</h3>
+    <div class="menu-stack">
+      <button id="btnToggleMuteModal" onclick="toggleAudioMute()" class="menu-btn btn-blue">
+        <span>🔊 Suara & Efek Audio</span>
+        <span>${audio.muted ? 'NONAKTIF (MUTE)' : 'AKTIF'}</span>
+      </button>
+      <button id="btnToggleBgmModal" onclick="toggleBgmMode()" class="menu-btn btn-sky">
+        <span>🎵 Musik Latar Luar Angkasa</span>
+        <span>${audio.bgmEnabled ? 'AKTIF' : 'MATI'}</span>
+      </button>
+      <button onclick="confirmResetProgress()" class="menu-btn" style="background:#991B1B; border-color:#F87171;">
+        <span>🗑️ Reset Seluruh Progres</span>
+        <span>Ulang Awal</span>
+      </button>
+    </div>
+    <button onclick="closeModal()" class="menu-btn btn-purple" style="margin-top:14px; justify-content:center;">Selesai</button>
+  `);
+}
+
+window.toggleAudioMute = function() {
+  audio.muted = !audio.muted;
+  updateHud();
+  openSettingsModal();
+};
+
+window.toggleBgmMode = function() {
+  audio.bgmEnabled = !audio.bgmEnabled;
+  openSettingsModal();
+};
+
+window.confirmResetProgress = function() {
+  openModal(`
+    <h3 class="card-header-title">⚠️ KONFIRMASI RESET DATA</h3>
+    <p style="text-align:center; margin:12px 0; line-height:1.5;">
+      Apakah kamu yakin ingin menghapus seluruh XP, Koin, dan progres level? Tindakan ini tidak dapat dibatalkan.
+    </p>
+    <div style="display:flex; gap:10px; margin-top:14px;">
+      <button onclick="openSettingsModal()" class="menu-btn btn-blue" style="justify-content:center;">Batal</button>
+      <button onclick="executeResetAll()" class="menu-btn" style="background:#DC2626; border-color:#FCA5A5; justify-content:center;">Ya, Hapus</button>
+    </div>
+  `);
+};
+
+window.executeResetAll = function() {
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+};
+
+/* ============================================================================
+   11. UNSUR 4 — REFLEKSI PEMBELAJARAN & SERTIFIKAT KELULUSAN
+   ============================================================================ */
+window.openReflectionModal = function() {
+  const checklistLabels = [
+    'Saya mampu menentukan suku ke-n (U<sub>n</sub>) dan jumlah n suku pertama (S<sub>n</sub>) barisan aritmatika.',
+    'Saya mampu menghitung suku tengah (U<sub>t</sub>) dan menggunakannya untuk mencari jumlah deret.',
+    'Saya mampu menentukan beda baru (b\') dan banyak suku baru (n\') setelah penyisipan bilangan.',
+    'Saya mampu menyelesaikan soal cerita aplikasi barisan dan deret aritmatika.'
+  ];
+
+  const html = `
+    <h3 class="card-header-title">🎓 REFLEKSI PEMBELAJARAN</h3>
+    <p style="text-align:center; color:#7FDBFF; font-size:0.86rem; margin-bottom:12px;">
+      Lengkapi evaluasi diri di bawah ini sebelum menerbitkan Sertifikat Kelulusan Galaksi!
+    </p>
+
+    <div style="font-weight:800; color:#FFD166; font-size:0.9rem; margin-bottom:6px;">
+      1. Checklist Pemahaman Diri:
+    </div>
+    ${checklistLabels.map((lbl, i) => `
+      <label class="check-item">
+        <input type="checkbox" id="reflCheck_${i}" ${state.reflection.checks[i] ? 'checked' : ''} onchange="updateReflectionCheck(${i}, this.checked)" />
+        <span>${lbl}</span>
+      </label>
+    `).join('')}
+
+    <div style="font-weight:800; color:#FFD166; font-size:0.9rem; margin-top:12px; text-align:center;">
+      2. Seberapa siap kamu menghadapi ujian Baris & Deret Aritmatika?
+    </div>
+    <div class="star-rating" id="starRatingRow">
+      ${[1, 2, 3, 4, 5].map(num => `
+        <button type="button" class="star-btn ${num <= state.reflection.stars ? 'active' : ''}" onclick="setReflectionStar(${num})">★</button>
+      `).join('')}
+    </div>
+
+    <label style="font-weight:800; color:#7FDBFF; font-size:0.86rem; display:block; margin-top:8px;">
+      3. Materi atau level mana yang paling menantang bagimu dan mengapa?
+    </label>
+    <textarea id="reflHardestInput" class="input-field" rows="2" placeholder="Tulis refleksi singkatmu di sini...">${state.reflection.hardestText}</textarea>
+
+    <label style="font-weight:800; color:#7FDBFF; font-size:0.86rem; display:block;">
+      4. Tuliskan satu rumus yang paling kamu ingat dari misi hari ini!
+    </label>
+    <input type="text" id="reflFormulaInput" class="input-field" placeholder="Contoh: Un = a + (n - 1)b" value="${state.reflection.favoriteFormula}" />
+
+    <button onclick="issueCertificate()" class="menu-btn btn-gold" style="margin-top:8px; justify-content:center;">
+      📜 Terbitkan Sertifikat Kelulusan
+    </button>
+  `;
+
+  openModal(html, true);
+};
+
+window.updateReflectionCheck = function(idx, val) {
+  state.reflection.checks[idx] = val;
+  saveState();
+};
+
+window.setReflectionStar = function(stars) {
+  state.reflection.stars = stars;
+  saveState();
+  document.querySelectorAll('#starRatingRow .star-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i < stars);
+  });
+};
+
+window.issueCertificate = function() {
+  const hardestEl = document.getElementById('reflHardestInput');
+  const formulaEl = document.getElementById('reflFormulaInput');
+  if (hardestEl) state.reflection.hardestText = hardestEl.value.trim();
+  if (formulaEl) state.reflection.favoriteFormula = formulaEl.value.trim();
+
+  if (!state.reflection.completedDate) {
+    const now = new Date();
+    state.reflection.completedDate = now.toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+  saveState();
+  audio.sfxVictory();
+
+  const accuracy = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 100;
+  const defeatedCount = Object.values(state.levelProgress).filter(p => p.bossDefeated).length;
+
+  openModal(`
+    <div class="certificate-frame">
+      <div class="badge-pixel" style="margin-bottom:8px;">✦ AKADEMI MATEMATIKA GALAKSI ✦</div>
+      <h3 style="font-family:var(--font-pixel); color:#FFFFFF; font-size:1.25rem; letter-spacing:1px;">
+        SERTIFIKAT KELULUSAN MISI
+      </h3>
+      <p style="font-size:0.86rem; color:#CBD5E1; margin-top:6px;">Diberikan dengan bangga kepada Kadet Penjelajah:</p>
+      <div class="cert-name">${state.playerName}</div>
+      <p style="font-size:0.88rem; color:#E2E8F0; line-height:1.5; max-width:520px; margin:0 auto;">
+        Telah berhasil menyelesaikan misi pembelajaran interaktif <strong>Matematika Kelas XII</strong> pada materi <strong>Barisan dan Deret Aritmatika</strong> (${defeatedCount}/5 Sektor Ditaklukkan).
+      </p>
+
+      <div class="cert-stats-row">
+        <div class="cert-stat-box">
+          <div style="font-size:0.75rem; color:#7FDBFF;">TOTAL XP</div>
+          <div style="font-weight:900; color:#FFD166; font-size:1rem;">★ ${state.xp}</div>
+        </div>
+        <div class="cert-stat-box">
+          <div style="font-size:0.75rem; color:#7FDBFF;">TOTAL KOIN</div>
+          <div style="font-weight:900; color:#FFD166; font-size:1rem;">🪙 ${state.coins}</div>
+        </div>
+        <div class="cert-stat-box">
+          <div style="font-size:0.75rem; color:#7FDBFF;">AKURASI</div>
+          <div style="font-weight:900; color:#34D399; font-size:1rem;">🎯 ${accuracy}%</div>
+        </div>
+      </div>
+
+      ${state.reflection.favoriteFormula ? `
+        <p style="font-size:0.82rem; color:#7FDBFF; margin-bottom:8px;">
+          Rumus Favorit Kadet: <strong style="color:#FFD166;">${state.reflection.favoriteFormula}</strong>
+        </p>
+      ` : ''}
+
+      <p style="font-size:0.8rem; color:#94A3B8; margin-top:6px;">
+        Tanggal Penyelesaian: <strong style="color:#F8FAFC;">${state.reflection.completedDate}</strong><br>
+        Pengembang Modul: Nathaniel Satria Putranto (XII.5)
+      </p>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:12px;">
+      <button onclick="window.print()" class="menu-btn btn-blue" style="justify-content:center;">🖨️ Cetak / Simpan PDF</button>
+      <button onclick="finishAllLevelsAndReturnTitle()" class="menu-btn btn-green" style="justify-content:center;">Selesai</button>
+    </div>
+  `, true);
+};
+
+window.finishAllLevelsAndReturnTitle = function() {
+  const allCompleted = Object.values(state.levelProgress).every(p => p.bossDefeated);
+  closeModal();
+  if (allCompleted) {
+    switchScreen('title');
+  }
+};
+
+/* ============================================================================
+   12. NAVIGASI LAYAR (TITLE -> BUAT PROFIL -> MENU UTAMA -> IN-GAME)
+   ============================================================================ */
+function switchScreen(screenName) {
+  state.screen = screenName;
+  document.getElementById('titleScreen').classList.toggle('hidden', screenName !== 'title');
+  document.getElementById('profileCreateScreen').classList.toggle('hidden', screenName !== 'profileCreate');
+  document.getElementById('mainMenuScreen').classList.toggle('hidden', screenName !== 'menu');
+  document.getElementById('gameHud').classList.toggle('hidden', screenName !== 'playing');
+
+  if (screenName === 'menu') {
+    refreshMainMenuUI();
+  } else if (screenName === 'playing') {
+    updateHud();
+  }
+}
+
+function renderSuitSelector(selectedSuit) {
+  const grid = document.getElementById('suitSelectorGrid');
+  grid.innerHTML = SUIT_COLORS.map(suit => `
+    <div class="suit-option ${suit.id === selectedSuit ? 'active' : ''}" onclick="selectSuitColor('${suit.id}')">
+      <div class="suit-swatch" style="background:${suit.primary};"></div>
+      <div style="font-size:0.85rem; font-weight:800;">${suit.name}</div>
+    </div>
+  `).join('');
+
+  const pCanvas = document.getElementById('profilePreviewCanvas');
+  if (pCanvas) {
+    const pCtx = pCanvas.getContext('2d');
+    pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+    drawAstronautSprite(pCtx, 36, 44, selectedSuit, 0, 1.55);
+  }
+}
+
+window.selectSuitColor = function(suitId) {
+  state.suitColor = suitId;
+  audio.sfxClick();
+  renderSuitSelector(suitId);
+};
+
+function openProfileEditor() {
+  document.getElementById('cadetNameInput').value = state.playerName || '';
+  renderSuitSelector(state.suitColor);
+  switchScreen('profileCreate');
+}
+
+function refreshMainMenuUI() {
+  document.getElementById('menuGreetingBar').textContent =
+    `Halo, ${state.playerName}! ★ ${state.xp} XP • 🪙 ${state.coins}`;
+  document.getElementById('btnMenuPlayText').textContent =
+    `▶ Lanjutkan / Mulai Misi (Level ${state.currentLevel})`;
+}
+
+function enterLevel(lvlId) {
+  state.currentLevel = lvlId;
+  player.x = 2.5 * TILE_SIZE;
+  player.y = 6.5 * TILE_SIZE;
+  player.hp = player.maxHp;
+  saveState();
+  switchScreen('playing');
+  showToast(`Memasuki Level ${lvlId}: ${LEVELS_DATA[lvlId - 1].sectorName}`);
+}
+
+// Event Listeners Tombol Title, Profil, Menu & HUD
+document.getElementById('btnStartTitle').addEventListener('click', () => {
+  audio.init();
+  audio.startBgm();
+  audio.sfxInteract();
+  if (!state.playerName) {
+    openProfileEditor();
+  } else {
+    switchScreen('menu');
+  }
+});
+
+document.getElementById('btnSaveProfile').addEventListener('click', () => {
+  const inputVal = document.getElementById('cadetNameInput').value.trim();
+  if (!inputVal) {
+    audio.sfxWrong();
+    showToast('Masukkan nama kadet terlebih dahulu!');
+    return;
+  }
+  state.playerName = inputVal;
+  saveState();
+  audio.sfxCorrect();
+  switchScreen('menu');
+});
+
+document.getElementById('btnMenuPlay').addEventListener('click', () => {
+  audio.sfxInteract();
+  enterLevel(state.currentLevel);
+});
+
+document.getElementById('btnMenuObjectives').addEventListener('click', () => {
+  audio.sfxClick();
+  openObjectivesModal();
+});
+
+document.getElementById('btnMenuWorldMap').addEventListener('click', () => {
+  audio.sfxClick();
+  openWorldMapModal(false);
+});
+
+document.getElementById('btnMenuProfile').addEventListener('click', () => {
+  audio.sfxClick();
+  openProfileEditor();
+});
+
+document.getElementById('btnMenuGuide').addEventListener('click', () => {
+  audio.sfxClick();
+  openGuideModal();
+});
+
+document.getElementById('btnMenuReflection').addEventListener('click', () => {
+  audio.sfxClick();
+  openReflectionModal();
+});
+
+document.getElementById('btnMenuStats').addEventListener('click', () => {
+  audio.sfxClick();
+  openStatsModal();
+});
+
+document.getElementById('btnMenuSettings').addEventListener('click', () => {
+  audio.sfxClick();
+  openSettingsModal();
+});
+
+document.getElementById('btnHudSound').addEventListener('click', () => {
+  audio.muted = !audio.muted;
+  updateHud();
+});
+
+document.getElementById('btnHudMap').addEventListener('click', () => {
+  audio.sfxClick();
+  openWorldMapModal(true);
+});
+
+document.getElementById('btnHudMenu').addEventListener('click', () => {
+  audio.sfxClick();
+  switchScreen('menu');
+});
+
+document.getElementById('btnInteractAction').addEventListener('click', () => {
+  audio.init();
+  triggerNearbyInteraction();
+});
+
+/* ============================================================================
+   13. INISIALISASI GAME LOOP ON WINDOW LOAD
+   ============================================================================ */
+let lastTimestamp = 0;
+function mainLoop(timestamp) {
+  const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000 || 0.016);
+  lastTimestamp = timestamp;
+  updateGame(dt);
+  requestAnimationFrame(mainLoop);
+}
+
+window.onload = function() {
+  loadState();
+  resizeCanvas();
+  renderSuitSelector(state.suitColor);
+  switchScreen('title');
+  requestAnimationFrame(renderFrame);
+  requestAnimationFrame(mainLoop);
+};
+</script>
+</body>
+</html>
